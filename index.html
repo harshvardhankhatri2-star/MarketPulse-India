@@ -5,35 +5,118 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MarketPulse India</title>
-    <style>
-        body {
-            background-color: #0f172a;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 100px 20px;
-        }
-
-        h1 {
-            color: #34d399;
-            font-size: 48px;
-        }
-
-        p {
-            color: #94a3b8;
-            font-size: 18px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
 
-    <h1>MarketPulse India</h1>
+    <aside class="sidebar">
+        <h2>MarketPulse <span>India</span></h2>
+        <p class="subtitle">Economic Intelligence</p>
 
-    <p>Understand what moves the Indian stock market.</p>
+        <nav>
+            <button class="nav-link active" data-page="Overview">Overview</button>
+            <button class="nav-link" data-page="Sector Analysis">Sector Analysis</button>
+            <button class="nav-link" data-page="Stock Analysis">Stock Analysis</button>
+            <button class="nav-link" data-page="Event Intelligence">Event Intelligence</button>
+            <button class="nav-link" data-page="Scenario Simulator">Scenario Simulator</button>
+            <button class="nav-link" data-page="Portfolio">Portfolio</button>
+        </nav>
 
-    <p>Economic Intelligence | Sector Analysis | Market Research</p>
+        <div class="version">MarketPulse v0.2</div>
+    </aside>
 
-    <p>Currently under development.</p>
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1 id="page-title">Market Overview</h1>
+                <p>Understand what moves the Indian stock market.</p>
+            </div>
+            <span class="status">Development Mode</span>
+        </header>
+
+        <div id="dashboard">
+
+            <h2>Market Indices</h2>
+
+            <section class="card-grid">
+                <article class="card">
+                    <p>NIFTY 50</p>
+                    <h3>--</h3>
+                    <small>Data not connected</small>
+                </article>
+
+                <article class="card">
+                    <p>SENSEX</p>
+                    <h3>--</h3>
+                    <small>Data not connected</small>
+                </article>
+
+                <article class="card">
+                    <p>BANK NIFTY</p>
+                    <h3>--</h3>
+                    <small>Data not connected</small>
+                </article>
+            </section>
+
+            <h2>Economic Indicators</h2>
+
+            <section class="card-grid">
+                <article class="card">
+                    <p>Brent Crude Oil</p>
+                    <h3>--</h3>
+                    <small>USD per barrel</small>
+                </article>
+
+                <article class="card">
+                    <p>USD / INR</p>
+                    <h3>--</h3>
+                    <small>Exchange rate</small>
+                </article>
+
+                <article class="card">
+                    <p>RBI Repo Rate</p>
+                    <h3>--</h3>
+                    <small>Monetary policy</small>
+                </article>
+
+                <article class="card">
+                    <p>Inflation</p>
+                    <h3>--</h3>
+                    <small>Consumer Price Index</small>
+                </article>
+            </section>
+
+            <h2>Sector Monitor</h2>
+
+            <section class="sector-grid">
+                <div class="sector">Banking</div>
+                <div class="sector">IT</div>
+                <div class="sector">Energy</div>
+                <div class="sector">Pharma</div>
+                <div class="sector">Automobile</div>
+                <div class="sector">FMCG</div>
+                <div class="sector">Metals</div>
+                <div class="sector">Real Estate</div>
+                <div class="sector">Defence</div>
+                <div class="sector">Infrastructure</div>
+                <div class="sector">Aviation</div>
+                <div class="sector">Telecom</div>
+            </section>
+
+        </div>
+
+        <section id="coming-soon" class="card" hidden>
+            <h2 id="section-title"></h2>
+            <p>This module is currently under development.</p>
+        </section>
+
+        <footer>
+            MarketPulse India | Research and educational purposes only.
+        </footer>
+
+    </main>
 
 </body>
 </html>
