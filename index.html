@@ -111,6 +111,69 @@
             <h2 id="section-title"></h2>
             <p>This module is currently under development.</p>
         </section>
+        
+<section id="simulator" hidden>
+
+    <div class="card simulator-card">
+
+        <h2>Economic Scenario Simulator</h2>
+
+        <p>
+            Explore the potential impact of economic
+            changes on Indian market sectors.
+        </p>
+
+        <label for="factor-select">
+            Select Economic Factor
+        </label>
+
+        <select id="factor-select">
+            <option value="crude_oil">
+                Brent Crude Oil
+            </option>
+            <option value="usd_inr">
+                USD / INR Exchange Rate
+            </option>
+            <option value="repo_rate">
+                RBI Repo Rate
+            </option>
+            <option value="inflation">
+                Consumer Price Inflation
+            </option>
+        </select>
+
+        <label for="factor-change">
+            Change in Economic Factor
+            (<span id="factor-unit">%</span>)
+        </label>
+
+        <input
+            type="number"
+            id="factor-change"
+            value="10"
+            step="0.1"
+        >
+
+        <button id="analyse-button">
+            Analyse Sector Impact
+        </button>
+
+        <p class="simulation-note">
+            Positive values represent an increase.
+            Negative values represent a decrease.
+            Results are qualitative, not price forecasts.
+        </p>
+
+    </div>
+
+    <h2>Analysis Results</h2>
+
+    <div id="simulation-results">
+        Select an economic factor to begin.
+    </div>
+
+</section>
+
 
         <footer>
             MarketPulse India | Research and educational purposes only.
