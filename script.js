@@ -1,10 +1,24 @@
 
+// MarketPulse India v0.3
+
 const navLinks = document.querySelectorAll(".nav-link");
 
 const dashboard = document.getElementById("dashboard");
 const pageTitle = document.getElementById("page-title");
 const comingSoon = document.getElementById("coming-soon");
 const sectionTitle = document.getElementById("section-title");
+const simulator = document.getElementById("simulator");
+
+const factorSelect = document.getElementById("factor-select");
+const factorChange = document.getElementById("factor-change");
+const factorUnit = document.getElementById("factor-unit");
+const analyseButton = document.getElementById("analyse-button");
+const results = document.getElementById("simulation-results");
+
+let economicData = {};
+
+
+// 1. Navigation System
 
 navLinks.forEach(function (link) {
 
@@ -18,18 +32,25 @@ navLinks.forEach(function (link) {
 
         const page = link.dataset.page;
 
+        dashboard.hidden = true;
+        comingSoon.hidden = true;
+        simulator.hidden = true;
+
         if (page === "Overview") {
 
             pageTitle.textContent = "Market Overview";
             dashboard.hidden = false;
-            comingSoon.hidden = true;
+
+        } else if (page === "Scenario Simulator") {
+
+            pageTitle.textContent = "Scenario Simulator";
+            simulator.hidden = false;
 
         } else {
 
             pageTitle.textContent = page;
-            dashboard.hidden = true;
-            comingSoon.hidden = false;
             sectionTitle.textContent = page;
+            comingSoon.hidden = false;
 
         }
 
@@ -37,4 +58,206 @@ navLinks.forEach(function (link) {
 
 });
 
-console.log("MarketPulse India v0.2 initialized");
+
+// 2. Load Economic Database
+
+async function loadEconomicData() {
+
+    analyseButton.disabled = true;
+
+    try {
+
+        const response = await fetch("economic-factors.json");
+
+        if (!response.ok) {
+            throw new Error("Database could not be loaded.");
+        }
+
+        economicData = await response.json();
+
+        updateFactorUnit();
+
+        analyseButton.disabled = false;
+
+        console.log("Economic database loaded.");
+
+    } catch (error) {
+
+        results.textContent =
+            "Unable to load the economic database.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// 3. Update Measurement Units
+
+function updateFactorUnit() {
+
+    const selected = factorSelect.value;
+    const factor = economicData[selected];
+
+    if (!factor) {
+        return;
+    }
+
+    factorUnit.textContent = factor.unit;
+
+    if (selected === "repo_rate") {
+
+        factorChange.value = 25;
+        factorChange.step = 25;
+
+    } else if (selected === "inflation") {
+
+        factorChange.value = 1;
+        factorChange.step = 0.1;
+
+    } else {
+
+        factorChange.value = 5;
+        factorChange.step = 0.1;
+
+    }
+
+}
+
+factorSelect.addEventListener(
+    "change",
+    updateFactorUnit
+);
+
+
+// 4. Determine Potential Sector Impact
+
+function calculateImpact(direction, change) {
+
+    if (change === 0) {
+        return "neutral";
+    }
+
+    if (direction === 0) {
+        return "conditional";
+    }
+
+    const impact = direction * Math.sign(change);
+
+    if (impact > 0) {
+        return "positive";
+    }
+
+    return "negative";
+
+}
+
+
+// 5. Generate Scenario Analysis
+
+function analyseScenario() {
+
+    const selected = factorSelect.value;
+    const rawChange = factorChange.value.trim();
+    const change = Number(rawChange);
+
+    const factor = economicData[selected];
+
+    if (!factor || rawChange === "" ||
+        !Number.isFinite(change)) {
+
+        results.textContent =
+            "Please enter a valid economic change.";
+
+        return;
+
+    }
+
+    results.replaceChildren();
+
+    const heading = document.createElement("p");
+
+    heading.className = "result-heading";
+
+    const sign = change > 0 ? "+" : "";
+
+    heading.textContent =
+        factor.name + ": " +
+        sign + change + " " + factor.unit +
+        " | Qualitative sector analysis";
+
+    results.appendChild(heading);
+
+    factor.sectors.forEach(function (sector) {
+
+        const impact = calculateImpact(
+            sector.direction,
+            change
+        );
+
+        const labels = {
+            positive: "Potentially Positive",
+            negative: "Potentially Negative",
+            conditional: "Conditional Impact",
+            neutral: "No Change Selected"
+        };
+
+        let explanation = sector.reason;
+
+        if (change === 0) {
+
+            explanation =
+                "No economic shock has been selected.";
+
+        } else if (change < 0 &&
+                   sector.direction !== 0) {
+
+            explanation =
+                "For an increase: " + sector.reason +
+                " A decrease may reverse this economic channel, " +
+                "although the actual response may not be symmetric.";
+
+        }
+
+        const card = document.createElement("article");
+
+        card.className = "impact-card " + impact;
+
+        const title = document.createElement("h3");
+        title.textContent = sector.name;
+
+        const status = document.createElement("strong");
+        status.className = "impact-" + impact;
+        status.textContent = labels[impact];
+
+        const reason = document.createElement("p");
+        reason.textContent = explanation;
+
+        const companies = document.createElement("div");
+
+        companies.className = "company-list";
+
+        companies.textContent =
+            "Related companies: " +
+            sector.companies.join(", ");
+
+        card.append(title, status, reason, companies);
+
+        results.appendChild(card);
+
+    });
+
+}
+
+
+// 6. Activate Simulator
+
+analyseButton.addEventListener(
+    "click",
+    analyseScenario
+);
+
+loadEconomicData();
+
+console.log("MarketPulse India v0.3 initialized");
