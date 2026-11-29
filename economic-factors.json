@@ -1,0 +1,132 @@
+
+{
+    "crude_oil": {
+        "name": "Brent Crude Oil",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Oil Exploration",
+                "companies": ["ONGC", "Oil India"],
+                "direction": 1,
+                "reason": "Higher crude oil prices may increase revenue for upstream oil producers."
+            },
+            {
+                "name": "Aviation",
+                "companies": ["InterGlobe Aviation"],
+                "direction": -1,
+                "reason": "Higher aviation fuel prices may increase operating expenses."
+            },
+            {
+                "name": "Paints",
+                "companies": ["Asian Paints", "Berger Paints"],
+                "direction": -1,
+                "reason": "Petroleum-derived raw materials may become more expensive."
+            },
+            {
+                "name": "Tyres",
+                "companies": ["MRF", "Apollo Tyres", "CEAT"],
+                "direction": -1,
+                "reason": "Higher petroleum-related input costs may compress margins."
+            },
+            {
+                "name": "Oil Marketing",
+                "companies": ["IOC", "BPCL", "HPCL"],
+                "direction": 0,
+                "reason": "Impact depends on retail fuel prices, refining margins and government policy."
+            }
+        ]
+    },
+
+    "usd_inr": {
+        "name": "USD/INR Exchange Rate",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Information Technology",
+                "companies": ["TCS", "Infosys", "Wipro", "HCLTech"],
+                "direction": 1,
+                "reason": "A weaker rupee may increase the rupee value of dollar-denominated revenue."
+            },
+            {
+                "name": "Pharmaceuticals",
+                "companies": ["Sun Pharma", "Dr Reddy's", "Cipla"],
+                "direction": 0,
+                "reason": "Export benefits may be offset by imported inputs and currency hedging."
+            },
+            {
+                "name": "Aviation",
+                "companies": ["InterGlobe Aviation"],
+                "direction": -1,
+                "reason": "Dollar-denominated fuel, leasing and maintenance costs may increase."
+            },
+            {
+                "name": "Oil Marketing",
+                "companies": ["IOC", "BPCL", "HPCL"],
+                "direction": -1,
+                "reason": "Imported crude oil may become more expensive in rupee terms, subject to pricing and hedging."
+            }
+        ]
+    },
+
+    "repo_rate": {
+        "name": "RBI Repo Rate",
+        "unit": "bps",
+        "sectors": [
+            {
+                "name": "Banking",
+                "companies": ["HDFC Bank", "ICICI Bank", "SBI"],
+                "direction": 0,
+                "reason": "Impact depends on loan repricing, deposit costs and credit demand."
+            },
+            {
+                "name": "Real Estate",
+                "companies": ["DLF", "Godrej Properties"],
+                "direction": -1,
+                "reason": "Higher home loan interest rates may reduce housing affordability."
+            },
+            {
+                "name": "Automobile",
+                "companies": ["Maruti Suzuki", "Mahindra & Mahindra"],
+                "direction": -1,
+                "reason": "Higher vehicle financing costs may weaken consumer demand."
+            },
+            {
+                "name": "NBFC",
+                "companies": ["Bajaj Finance", "Shriram Finance"],
+                "direction": -1,
+                "reason": "Higher borrowing costs may put pressure on financing margins."
+            }
+        ]
+    },
+
+    "inflation": {
+        "name": "Consumer Price Inflation",
+        "unit": "pp",
+        "sectors": [
+            {
+                "name": "FMCG",
+                "companies": ["HUL", "ITC", "Nestle India"],
+                "direction": 0,
+                "reason": "Impact depends on pricing power, input costs and consumer demand."
+            },
+            {
+                "name": "Consumer Durables",
+                "companies": ["Voltas", "Havells"],
+                "direction": -1,
+                "reason": "Reduced household purchasing power may weaken discretionary spending."
+            },
+            {
+                "name": "Automobile",
+                "companies": ["Maruti Suzuki", "Mahindra & Mahindra"],
+                "direction": -1,
+                "reason": "Higher production costs and weaker purchasing power may reduce profitability."
+            },
+            {
+                "name": "Real Estate",
+                "companies": ["DLF", "Godrej Properties"],
+                "direction": 0,
+                "reason": "Property values, construction costs and interest rates may respond differently."
+            }
+        ]
+    }
+}
