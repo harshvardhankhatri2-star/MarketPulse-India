@@ -19,7 +19,6 @@ const results = document.getElementById("simulation-results");
 
 let economicData = {};
 
-
 // 1. Navigation System
 
 navLinks.forEach(function (link) {
@@ -44,18 +43,12 @@ navLinks.forEach(function (link) {
             pageTitle.textContent = "Market Overview";
             dashboard.hidden = false;
 
-        }
-            } else if (page === "Stock Analysis") {
-
-    pageTitle.textContent = "Stock Analysis";
-    stockAnalysis.hidden = false;
-
         } else if (page === "Stock Analysis") {
 
-    pageTitle.textContent = "Stock Analysis";
-    stockAnalysis.hidden = false;
+            pageTitle.textContent = "Stock Analysis";
+            stockAnalysis.hidden = false;
 
-} else if (page === "Scenario Simulator") {
+        } else if (page === "Scenario Simulator") {
 
             pageTitle.textContent = "Scenario Simulator";
             simulator.hidden = false;
@@ -71,6 +64,8 @@ navLinks.forEach(function (link) {
     });
 
 });
+
+   
 
 
 // 2. Load Economic Database
