@@ -8,6 +8,8 @@ const pageTitle = document.getElementById("page-title");
 const comingSoon = document.getElementById("coming-soon");
 const sectionTitle = document.getElementById("section-title");
 const simulator = document.getElementById("simulator");
+const stockAnalysis =
+    document.getElementById("stock-analysis");
 
 const factorSelect = document.getElementById("factor-select");
 const factorChange = document.getElementById("factor-change");
@@ -35,13 +37,20 @@ navLinks.forEach(function (link) {
         dashboard.hidden = true;
         comingSoon.hidden = true;
         simulator.hidden = true;
+        stockAnalysis.hidden = true;
 
         if (page === "Overview") {
 
             pageTitle.textContent = "Market Overview";
             dashboard.hidden = false;
 
-        } else if (page === "Scenario Simulator") {
+        }
+            } else if (page === "Stock Analysis") {
+
+    pageTitle.textContent = "Stock Analysis";
+    stockAnalysis.hidden = false;
+
+        else if (page === "Scenario Simulator") {
 
             pageTitle.textContent = "Scenario Simulator";
             simulator.hidden = false;
@@ -261,3 +270,96 @@ analyseButton.addEventListener(
 loadEconomicData();
 
 console.log("MarketPulse India v0.3 initialized");
+// Stock Database Interface
+
+const stockFile = document.getElementById("stock-file");
+
+const stockSearch = document.getElementById("stock-search");
+
+const stockCount = document.getElementById("stock-count");
+
+const stockResults = document.getElementById("stock-results");
+
+
+// Render securities
+
+function renderStocks(stocks) {
+
+    stockResults.replaceChildren();
+
+    stocks.slice(0, 100).forEach(stock => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+
+            stock.symbol,
+            stock.name,
+            stock.isin,
+            stock.series,
+            stock.listingDate
+
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value || "--";
+
+            row.appendChild(cell);
+
+        });
+
+        stockResults.appendChild(row);
+
+    });
+
+    stockCount.textContent =
+        stockDatabase.length + " securities loaded | " +
+        stocks.length + " matching results | Showing " +
+        Math.min(stocks.length, 100);
+
+}
+
+
+// Import database
+
+stockFile.addEventListener("change", async function () {
+
+    const file = stockFile.files[0];
+
+    if (!file) return;
+
+    try {
+
+        await importStocks(file);
+
+        stockSearch.disabled = false;
+        stockSearch.value = "";
+
+        renderStocks(stockDatabase);
+
+    } catch (error) {
+
+        stockDatabase = [];
+        stockSearch.disabled = true;
+        stockResults.replaceChildren();
+
+        stockCount.textContent =
+            "Import failed: " + error.message;
+
+    }
+
+});
+
+
+// Search database
+
+stockSearch.addEventListener("input", function () {
+
+    const matchingStocks = searchStocks(stockSearch.value);
+
+    renderStocks(matchingStocks);
+
+});
