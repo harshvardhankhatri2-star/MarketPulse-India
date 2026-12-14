@@ -6,10 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MarketPulse India</title>
     <link rel="stylesheet" href="style.css">
-  <script src="stocks.js" defer></script>
+<script src="storage.js" defer></script>
+<script src="stocks.js" defer></script>
 <script src="sectors.js" defer></script>
 <script src="script.js" defer></script>
 <script src="sector-ui.js" defer></script>
+<script src="integration.js" defer></script>
 </head>
 <body>
 
@@ -201,6 +203,13 @@
         <p id="stock-count">
             No database imported.
         </p>
+        <p id="classification-coverage"></p>
+
+<p id="storage-status"></p>
+
+<button id="clear-databases" class="secondary-button">
+    Clear Saved Databases
+</button>
 
         <label for="stock-search">
             Search securities
@@ -223,10 +232,11 @@
 
                 <tr>
                     <th>Symbol</th>
-                    <th>Company</th>
-                    <th>ISIN</th>
-                    <th>Series</th>
-                    <th>Listing Date</th>
+<th>Company</th>
+<th>Industry</th>
+<th>ISIN</th>
+<th>Series</th>
+<th>Listing Date</th>
                 </tr>
 
             </thead>
