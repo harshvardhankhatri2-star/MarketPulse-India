@@ -291,15 +291,14 @@ function renderStocks(stocks) {
 
         const row = document.createElement("tr");
 
-        const values = [
-
-            stock.symbol,
-            stock.name,
-            stock.isin,
-            stock.series,
-            stock.listingDate
-
-        ];
+      const values = [
+    stock.symbol,
+    stock.name,
+    findStockIndustry(stock.isin || ""),
+    stock.isin,
+    stock.series,
+    stock.listingDate
+];
 
         values.forEach(value => {
 
