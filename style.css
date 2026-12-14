@@ -346,4 +346,68 @@ footer {
     padding: 10px 0;
     line-height: 1.6;
 }
+/* Stock Database */
+
+.stock-panel {
+    margin-bottom: 24px;
+}
+
+.stock-panel label {
+    display: block;
+    margin-top: 24px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stock-panel input {
+    width: 100%;
+    padding: 14px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.stock-panel input:focus {
+    outline: 1px solid var(--accent);
+}
+
+#stock-count {
+    margin-top: 16px;
+    color: var(--accent);
+}
+
+.table-container {
+    overflow-x: auto;
+    padding: 0;
+}
+
+.stock-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.stock-table th {
+    background: var(--sidebar);
+    color: var(--muted);
+    padding: 16px;
+    white-space: nowrap;
+}
+
+.stock-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.stock-table tr:hover {
+    background: var(--sidebar);
+}
+
+.stock-table td:first-child {
+    color: var(--accent);
+    font-weight: bold;
+}
 
