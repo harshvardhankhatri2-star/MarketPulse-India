@@ -453,3 +453,33 @@ footer {
     position: sticky;
     top: 0;
 }
+/* Database Integration v0.5.1 */
+
+#classification-coverage {
+    margin-top: 14px;
+    color: var(--accent);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#storage-status {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.secondary-button {
+    background: transparent;
+    color: #f87171;
+    border: 1px solid #f87171;
+    border-radius: 7px;
+    padding: 10px 16px;
+    margin-top: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.secondary-button:hover {
+    background: #f87171;
+    color: var(--background);
+}
