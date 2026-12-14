@@ -410,4 +410,46 @@ footer {
     color: var(--accent);
     font-weight: bold;
 }
+/* Industry Intelligence v0.5 */
 
+#industry-select {
+
+    width: 100%;
+    padding: 14px;
+
+    background: var(--background);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 14px;
+}
+
+#industry-select:focus {
+    outline: 1px solid var(--accent);
+}
+
+#industry-status {
+    color: var(--accent);
+    margin-top: 16px;
+    line-height: 1.6;
+}
+
+#sector-analysis .card h3 {
+    color: var(--accent);
+}
+
+#sector-analysis .stock-table td:nth-child(3) {
+    color: var(--muted);
+}
+
+#sector-analysis .table-container {
+    max-height: 600px;
+    overflow: auto;
+}
+
+#sector-analysis .stock-table th {
+    position: sticky;
+    top: 0;
+}
