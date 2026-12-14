@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MarketPulse India</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+   <script src="stocks.js" defer></script>
+<script src="script.js" defer></script>
 </head>
 <body>
 
@@ -174,7 +175,74 @@
 
 </section>
 
+<section id="stock-analysis" hidden>
 
+    <div class="card stock-panel">
+
+        <h2>NSE Securities Database</h2>
+
+        <p>
+            Search genuine NSE-listed securities.
+            Import the official NSE equity CSV to begin.
+        </p>
+
+        <label for="stock-file">
+            Import NSE Equity Database
+        </label>
+
+        <input
+            type="file"
+            id="stock-file"
+            accept=".csv"
+        >
+
+        <p id="stock-count">
+            No database imported.
+        </p>
+
+        <label for="stock-search">
+            Search securities
+        </label>
+
+        <input
+            type="search"
+            id="stock-search"
+            placeholder="Search company, symbol or ISIN..."
+            disabled
+        >
+
+    </div>
+
+    <div class="card table-container">
+
+        <table class="stock-table">
+
+            <thead>
+
+                <tr>
+                    <th>Symbol</th>
+                    <th>Company</th>
+                    <th>ISIN</th>
+                    <th>Series</th>
+                    <th>Listing Date</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="stock-results">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="simulation-note">
+        Source: User-imported NSE equity securities CSV.
+        Prices and industry classifications are not
+        included in this database.
+    </p>
+
+</section>
         <footer>
             MarketPulse India | Research and educational purposes only.
             Created by Harshvardhan Khatri :).
