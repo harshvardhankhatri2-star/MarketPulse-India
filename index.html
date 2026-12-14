@@ -6,8 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MarketPulse India</title>
     <link rel="stylesheet" href="style.css">
-   <script src="stocks.js" defer></script>
+  <script src="stocks.js" defer></script>
+<script src="sectors.js" defer></script>
 <script src="script.js" defer></script>
+<script src="sector-ui.js" defer></script>
 </head>
 <body>
 
@@ -24,7 +26,7 @@
             <button class="nav-link" data-page="Portfolio">Portfolio</button>
         </nav>
 
-        <div class="version">MarketPulse v0.2</div>
+        <div class="version">MarketPulse v0.5</div>
     </aside>
 
     <main class="main-content">
@@ -240,6 +242,90 @@
         Source: User-imported NSE equity securities CSV.
         Prices and industry classifications are not
         included in this database.
+    </p>
+
+</section>
+       <section id="sector-analysis" hidden>
+
+    <div class="card stock-panel">
+
+        <h2>Industry Intelligence</h2>
+
+        <p>
+            Explore companies using official
+            Nifty 500 industry classifications.
+        </p>
+
+        <label for="industry-file">
+            Import Nifty 500 Constituents CSV
+        </label>
+
+        <input
+            type="file"
+            id="industry-file"
+            accept=".csv"
+        >
+
+        <p id="industry-status">
+            No industry database imported.
+        </p>
+
+        <label for="industry-select">
+            Select Industry
+        </label>
+
+        <select id="industry-select" disabled>
+
+            <option value="">
+                All Industries
+            </option>
+
+        </select>
+
+    </div>
+
+    <section class="card-grid">
+
+        <article class="card">
+            <p>Classified Securities</p>
+            <h3 id="classified-count">--</h3>
+        </article>
+
+        <article class="card">
+            <p>Industries Covered</p>
+            <h3 id="industry-count">--</h3>
+        </article>
+
+        <article class="card">
+            <p>Selected Securities</p>
+            <h3 id="selected-count">--</h3>
+        </article>
+
+    </section>
+
+    <div class="card table-container">
+
+        <table class="stock-table">
+
+            <thead>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Company</th>
+                    <th>Industry</th>
+                    <th>ISIN</th>
+                </tr>
+            </thead>
+
+            <tbody id="industry-results"></tbody>
+
+        </table>
+
+    </div>
+
+    <p class="simulation-note">
+        Source: User-imported Nifty 500 constituent data.
+        Classification coverage is limited to the
+        imported dataset.
     </p>
 
 </section>
