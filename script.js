@@ -50,7 +50,12 @@ navLinks.forEach(function (link) {
     pageTitle.textContent = "Stock Analysis";
     stockAnalysis.hidden = false;
 
-        else if (page === "Scenario Simulator") {
+        } else if (page === "Stock Analysis") {
+
+    pageTitle.textContent = "Stock Analysis";
+    stockAnalysis.hidden = false;
+
+} else if (page === "Scenario Simulator") {
 
             pageTitle.textContent = "Scenario Simulator";
             simulator.hidden = false;
