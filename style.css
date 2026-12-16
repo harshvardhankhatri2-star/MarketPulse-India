@@ -1669,3 +1669,81 @@ details > p:last-child {
     }
 
 }
+/* MarketPulse Historical Charts */
+
+.chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 24px 0;
+}
+
+#chart-asset {
+    width: min(340px, 100%);
+}
+
+#chart-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#chart-ranges button {
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#chart-ranges button.selected {
+    background: var(--accent);
+    color: #151714;
+    border-color: var(--accent);
+}
+
+.chart-statistics {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(150px, 1fr)
+    );
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.chart-statistics .card {
+    background: var(--background);
+    padding: 18px;
+}
+
+.chart-statistics h3 {
+    font-size: clamp(20px, 2vw, 28px);
+}
+
+.chart-canvas {
+    position: relative;
+    height: 360px;
+    width: 100%;
+    margin-top: 24px;
+}
+
+#chart-source,
+#chart-status {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#chart-source {
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    .chart-canvas {
+        height: 260px;
+    }
+}
