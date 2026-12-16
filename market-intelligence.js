@@ -480,8 +480,37 @@
 
     }
 
-    createAnalyzer();
+   createAnalyzer();
 
-    initialize();
+initialize();
+
+// Automatically reload the latest market snapshot
+// every 60 seconds.
+
+setInterval(() => {
+
+    if (!document.hidden) {
+
+        initialize();
+
+    }
+
+}, 60 * 1000);
+
+
+// Refresh immediately when returning to the website.
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+
+        if (!document.hidden) {
+
+            initialize();
+
+        }
+
+    }
+);
 
 })();
