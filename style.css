@@ -804,3 +804,466 @@ footer {
         padding: 10px;
     }
 }
+/* =========================================
+   MARKETPULSE — PREMIUM UI COMPONENTS
+   ========================================= */
+
+:root {
+    --control-bg: #ffffff;
+    --control-border: #d8ddd0;
+    --hover-bg: #eef1e7;
+    --accent-text: #526d16;
+    --focus-ring: rgba(120, 163, 44, 0.25);
+}
+
+[data-theme="dark"] {
+    --control-bg: #232620;
+    --control-border: #383e32;
+    --hover-bg: #292e25;
+    --accent-text: #c6ef4e;
+}
+
+/* =========================================
+   DROPDOWN MENUS
+   ========================================= */
+
+select,
+#industry-select,
+.simulator-card select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    min-height: 50px;
+
+    padding: 14px 44px 14px 18px;
+
+    background-color: var(--control-bg);
+    color: var(--text);
+
+    border: 1px solid var(--control-border);
+    border-radius: 14px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23878e7f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+select:hover {
+    border-color: #91a76e;
+}
+
+select:focus {
+    border-color: #78a32c;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+    outline: none;
+}
+
+select option {
+    background: var(--control-bg);
+    color: var(--text);
+}
+
+select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   SEARCH AND NUMBER INPUTS
+   ========================================= */
+
+input[type="search"],
+input[type="number"],
+input[type="text"] {
+
+    min-height: 50px;
+
+    padding: 14px 18px;
+
+    border: 1px solid var(--control-border);
+
+    background: var(--control-bg);
+    color: var(--text);
+
+    border-radius: 14px;
+
+    font-size: 14px;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+input::placeholder {
+    color: var(--muted);
+}
+
+input:focus {
+    border-color: #78a32c;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+    outline: none;
+}
+
+#stock-search {
+    padding-left: 46px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23878e7f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: 16px center;
+}
+
+
+/* =========================================
+   DRAG AND DROP FILE UPLOADS
+   ========================================= */
+
+.upload-zone {
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 32px 20px;
+
+    margin-top: 12px;
+
+    border: 1.5px dashed var(--control-border);
+
+    border-radius: 18px;
+
+    background: var(--control-bg);
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: background 0.2s,
+                border-color 0.2s;
+}
+
+.upload-zone:hover,
+.upload-zone.dragging {
+
+    border-color: #8caf35;
+    background: var(--hover-bg);
+}
+
+.upload-icon {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 15px;
+
+    background: var(--accent);
+    color: #151714;
+}
+
+.upload-title {
+
+    font-size: 14px;
+    font-weight: 700;
+
+    color: var(--text);
+}
+
+.upload-description {
+
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.upload-filename {
+
+    max-width: 100%;
+
+    font-size: 12px;
+    color: var(--accent-text);
+
+    overflow-wrap: anywhere;
+}
+
+.upload-zone input[type="file"] {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+
+    cursor: pointer;
+}
+
+.upload-zone:focus-within {
+
+    border-color: #78a32c;
+
+    box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.upload-zone.file-selected {
+    border-color: #83a844;
+}
+
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+
+#analyse-button {
+
+    min-height: 50px;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    border-radius: 14px;
+
+    transition: transform 0.15s,
+                background 0.2s;
+}
+
+#analyse-button:hover {
+    background: #b8e339;
+    opacity: 1;
+}
+
+#analyse-button:active {
+    transform: scale(0.985);
+}
+
+#analyse-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary-button {
+
+    background: var(--control-bg);
+
+    color: var(--text);
+
+    border: 1px solid var(--control-border);
+
+    border-radius: 12px;
+
+    padding: 12px 18px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.secondary-button:hover {
+
+    background: var(--hover-bg);
+
+    color: var(--text);
+
+    border-color: #91a76e;
+}
+
+#clear-databases {
+    color: var(--negative);
+}
+
+
+/* =========================================
+   TABLES AND DATA STATUS
+   ========================================= */
+
+.stock-table th {
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.5px;
+
+    padding: 16px;
+}
+
+.stock-table td {
+
+    font-size: 13px;
+
+    padding: 17px 16px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.stock-table tbody tr {
+    transition: background 0.15s;
+}
+
+#stock-count,
+#industry-status,
+#classification-coverage {
+
+    color: var(--accent-text);
+
+    line-height: 1.8;
+
+    font-size: 13px;
+}
+
+#storage-status {
+
+    font-size: 12px;
+
+    color: var(--muted);
+}
+
+
+/* =========================================
+   EXPANDABLE RESEARCH CARDS
+   ========================================= */
+
+details {
+
+    border: 1px solid var(--border);
+
+    border-radius: 14px;
+
+    overflow: hidden;
+}
+
+summary {
+
+    padding: 14px 16px;
+
+    background: var(--hover-bg);
+
+    font-size: 13px;
+
+    font-weight: 700;
+}
+
+details > p {
+
+    padding: 8px 16px;
+
+    margin: 0 !important;
+}
+
+details > p:last-child {
+    padding-bottom: 16px;
+}
+
+
+/* =========================================
+   SCROLLBARS
+   ========================================= */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #939b86 transparent;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #939b86;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+/* =========================================
+   FLOATING NOTIFICATIONS
+   ========================================= */
+
+.toast-container {
+
+    position: fixed;
+
+    bottom: 24px;
+    right: 24px;
+
+    z-index: 1000;
+
+    display: grid;
+    gap: 10px;
+
+    max-width: calc(100vw - 48px);
+
+    pointer-events: none;
+}
+
+.toast {
+
+    background: #171a15;
+
+    color: #ffffff;
+
+    padding: 16px 22px;
+
+    border: 1px solid #363d30;
+
+    border-left: 4px solid #c6ef4e;
+
+    border-radius: 14px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: 0 8px 24px #00000020;
+
+    animation: toast-enter 0.2s ease-out;
+}
+
+.toast.error {
+    border-left-color: #f87171;
+}
+
+@keyframes toast-enter {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
