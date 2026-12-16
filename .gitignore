@@ -1,0 +1,14 @@
+# Locally generated financial data
+data/market-data.json
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and API secrets
+.env
+.env.*
