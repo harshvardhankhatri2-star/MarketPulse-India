@@ -555,3 +555,182 @@ function createCompanyExposureList(sector) {
     return container;
 
 }
+// ==========================================
+// MarketPulse v0.6.1
+// Dynamic Scenario Engine
+// ==========================================
+
+(() => {
+
+    const industryMap = {
+        "Oil Exploration": ["Oil"],
+        "Aviation": ["Transport Services"],
+        "Paints": ["Consumer Durables"],
+        "Tyres": ["Auto Components"],
+        "Oil Marketing": ["Petroleum Products"],
+        "Information Technology": [
+            "IT - Software",
+            "IT - Services",
+            "Information Technology"
+        ],
+        "Pharmaceuticals": [
+            "Pharmaceuticals & Biotechnology",
+            "Pharmaceuticals"
+        ],
+        "Banking": ["Banks"],
+        "Real Estate": ["Realty", "Real Estate"],
+        "Automobile": ["Automobiles"],
+        "NBFC": ["Finance"],
+        "FMCG": [
+            "Food Products",
+            "Beverages",
+            "Personal Products",
+            "Agricultural Food & Other Products",
+            "Diversified FMCG",
+            "Cigarettes & Tobacco Products"
+        ],
+        "Consumer Durables": ["Consumer Durables"]
+    };
+
+    const normalize = value =>
+        String(value || "")
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, " ");
+
+    function findCompanies(sectorName) {
+
+        const allowed = new Set(
+            (industryMap[sectorName] || [])
+                .map(normalize)
+        );
+
+        const matches = industryDatabase.filter(
+            company => allowed.has(
+                normalize(company.industry)
+            )
+        );
+
+        return Array.from(
+            new Map(
+                matches.map(company => [
+                    company.isin,
+                    company
+                ])
+            ).values()
+        ).sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+    }
+
+    function runDynamicScenario() {
+
+        // Generate existing economic analysis
+        analyseScenario();
+
+        const factor = economicData[factorSelect.value];
+
+        if (!factor) return;
+
+        const cards = results.querySelectorAll(
+            ".impact-card"
+        );
+
+        cards.forEach((card, index) => {
+
+            const sector = factor.sectors[index];
+
+            if (!sector) return;
+
+            const oldList = card.querySelector(
+                ".company-list"
+            );
+
+            if (!oldList) return;
+
+            oldList.replaceChildren();
+
+            if (
+                typeof industryDatabase === "undefined" ||
+                industryDatabase.length === 0
+            ) {
+
+                oldList.textContent =
+                    "Import the Nifty 500 industry database first.";
+
+                return;
+            }
+
+            const companies = findCompanies(
+                sector.name
+            );
+
+            if (companies.length === 0) {
+
+                oldList.textContent =
+                    "No matching industry found in the imported database.";
+
+                return;
+            }
+
+            const details = document.createElement(
+                "details"
+            );
+
+            const summary = document.createElement(
+                "summary"
+            );
+
+            summary.textContent =
+                companies.length +
+                " industry-matched candidates";
+
+            summary.style.color = "var(--accent)";
+            summary.style.cursor = "pointer";
+
+            details.appendChild(summary);
+
+            companies.forEach(company => {
+
+                const item = document.createElement("p");
+
+                item.textContent =
+                    company.symbol + " — " +
+                    company.name + " | " +
+                    company.industry;
+
+                details.appendChild(item);
+
+            });
+
+            const note = document.createElement("p");
+
+            note.textContent =
+                "Industry-based candidates only. " +
+                "Individual economic exposure and stock returns " +
+                "have not been verified.";
+
+            oldList.append(details, note);
+
+        });
+
+    }
+
+    analyseButton.removeEventListener(
+        "click",
+        analyseScenario
+    );
+
+    analyseButton.addEventListener(
+        "click",
+        runDynamicScenario
+    );
+
+    document.querySelector(".version").textContent =
+        "MarketPulse v0.6.1";
+
+    console.log(
+        "MarketPulse dynamic scenario engine loaded."
+    );
+
+})();
