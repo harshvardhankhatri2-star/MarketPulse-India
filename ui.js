@@ -357,3 +357,470 @@
     }
 
 })();
+/* =========================================
+   MarketPulse v1.2.2
+   Dashboard and Navigation Controller
+   ========================================= */
+
+(() => {
+
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const sidebar = document.querySelector(".sidebar");
+    const dashboard = $("dashboard");
+    const header = document.querySelector(".main-content header");
+    const nav = sidebar?.querySelector("nav");
+
+    if (!sidebar || !dashboard || !nav) return;
+
+
+    // =====================================
+    // 1. NAVIGATION ICONS
+    // =====================================
+
+    const icons = {
+
+        "Overview":
+            '<rect x="3" y="3" width="7" height="7" rx="1.5"/>' +
+            '<rect x="14" y="3" width="7" height="7" rx="1.5"/>' +
+            '<rect x="3" y="14" width="7" height="7" rx="1.5"/>' +
+            '<rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+
+        "Sector Analysis":
+            '<path d="M3 3v18h18"/>' +
+            '<path d="M8 16v-5M13 16V7M18 16V4"/>',
+
+        "Stock Analysis":
+            '<path d="M3 17l6-6 4 4 8-10"/>' +
+            '<path d="M15 5h6v6"/>',
+
+        "Event Intelligence":
+            '<rect x="4" y="4" width="16" height="16" rx="2"/>' +
+            '<path d="M8 9h8M8 13h8M8 17h5"/>',
+
+        "Scenario Simulator":
+            '<path d="M4 7h16M4 12h16M4 17h16"/>' +
+            '<circle cx="9" cy="7" r="2" fill="currentColor"/>' +
+            '<circle cx="15" cy="12" r="2" fill="currentColor"/>' +
+            '<circle cx="8" cy="17" r="2" fill="currentColor"/>',
+
+        "Portfolio":
+            '<rect x="3" y="7" width="18" height="14" rx="2"/>' +
+            '<path d="M8 7V4h8v3M3 13h18"/>',
+
+        "Impact Intelligence":
+            '<path d="M13 2L4 14h7l-1 8 10-12h-7z"/>'
+
+    };
+
+
+    const displayNames = {
+
+        "Overview": "Overview",
+        "Sector Analysis": "Sector Explorer",
+        "Stock Analysis": "Stock Explorer",
+        "Scenario Simulator": "Scenario Lab",
+        "Event Intelligence": "Events",
+        "Portfolio": "Portfolio",
+        "Impact Intelligence": "Impact Intelligence"
+
+    };
+
+
+    function addIcon(button) {
+
+        const page = button.dataset.page;
+
+        const icon = document.createElement("span");
+
+        icon.className = "nav-icon";
+
+        icon.innerHTML = `
+            <svg width="20" height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                ${icons[page] || icons.Overview}
+            </svg>
+        `;
+
+        const label = document.createElement("span");
+
+        label.className = "nav-label";
+
+        label.textContent =
+            displayNames[page] || page;
+
+        button.replaceChildren(icon, label);
+
+        button.title = label.textContent;
+
+        button.setAttribute(
+            "aria-label",
+            label.textContent
+        );
+
+    }
+
+
+    nav.querySelectorAll(".nav-link").forEach(addIcon);
+
+
+    // =====================================
+    // 2. COLLAPSIBLE SIDEBAR
+    // =====================================
+
+    const collapse = document.createElement("button");
+
+    collapse.className = "collapse-toggle";
+
+    collapse.type = "button";
+
+    collapse.textContent = "←";
+
+    collapse.title = "Collapse navigation";
+
+    sidebar.prepend(collapse);
+
+
+    function setCollapsed(value) {
+
+        document.body.classList.toggle(
+            "sidebar-collapsed",
+            value
+        );
+
+        collapse.textContent = value ? "→" : "←";
+
+        collapse.setAttribute(
+            "aria-expanded",
+            String(!value)
+        );
+
+        collapse.setAttribute(
+            "aria-label",
+            value
+                ? "Expand navigation"
+                : "Collapse navigation"
+        );
+
+        try {
+
+            localStorage.setItem(
+                "marketpulse_sidebar",
+                String(value)
+            );
+
+        } catch {}
+
+    }
+
+
+    collapse.addEventListener("click", () => {
+
+        setCollapsed(
+            !document.body.classList.contains(
+                "sidebar-collapsed"
+            )
+        );
+
+    });
+
+
+    try {
+
+        setCollapsed(
+            localStorage.getItem(
+                "marketpulse_sidebar"
+            ) === "true"
+        );
+
+    } catch {}
+
+
+    // =====================================
+    // 3. GLOBAL STOCK SEARCH
+    // =====================================
+
+    if (header) {
+
+        const search = document.createElement("input");
+
+        search.type = "search";
+
+        search.className = "global-search";
+
+        search.placeholder = "Search stocks or companies...";
+
+        search.setAttribute(
+            "aria-label",
+            "Search the stock database"
+        );
+
+        header.append(search);
+
+        search.addEventListener("keydown", event => {
+
+            if (event.key !== "Enter") return;
+
+            const query = search.value.trim();
+
+            if (!query) return;
+
+            const stockButton = nav.querySelector(
+                '[data-page="Stock Analysis"]'
+            );
+
+            stockButton?.click();
+
+            const stockSearch = $("stock-search");
+
+            if (stockSearch && !stockSearch.disabled) {
+
+                stockSearch.value = query;
+
+                stockSearch.dispatchEvent(
+                    new Event("input", {
+                        bubbles: true
+                    })
+                );
+
+                stockSearch.focus();
+
+            } else {
+
+                $("stock-file")?.focus();
+
+            }
+
+        });
+
+    }
+
+
+    // =====================================
+    // 4. BENTO DASHBOARD STRUCTURE
+    // =====================================
+
+    const grids = Array.from(
+        dashboard.querySelectorAll(
+            ":scope > .card-grid"
+        )
+    );
+
+    const sectors = dashboard.querySelector(
+        ":scope > .sector-grid"
+    );
+
+
+    function createPanel(title, content, className) {
+
+        const panel = document.createElement("section");
+
+        panel.className =
+            "bento-panel " + className;
+
+        const heading = document.createElement("h2");
+
+        heading.textContent = title;
+
+        panel.append(heading, content);
+
+        return panel;
+
+    }
+
+
+    if (grids.length >= 2 && sectors) {
+
+        const bento = document.createElement("div");
+
+        bento.className = "bento-dashboard";
+
+        // Remove old headings, but preserve every data card.
+
+        dashboard.querySelectorAll(":scope > h2")
+            .forEach(heading => heading.remove());
+
+        bento.append(
+
+            createPanel(
+                "Market performance",
+                grids[0],
+                "bento-market"
+            ),
+
+            createPanel(
+                "Economic monitor",
+                grids[1],
+                "bento-economics"
+            ),
+
+            createPanel(
+                "Sector explorer",
+                sectors,
+                "bento-sectors"
+            )
+
+        );
+
+        dashboard.prepend(bento);
+
+    }
+
+
+    // =====================================
+    // 5. DEDICATED IMPACT INTELLIGENCE PAGE
+    // =====================================
+
+    const impactSection =
+        $("market-data-status")?.closest("section");
+
+
+    if (impactSection) {
+
+        impactSection.id = "impact-intelligence";
+
+        impactSection.hidden = true;
+
+        const main = document.querySelector(
+            ".main-content"
+        );
+
+        main.insertBefore(
+            impactSection,
+            main.querySelector("footer")
+        );
+
+
+        const impactButton = document.createElement("button");
+
+        impactButton.type = "button";
+
+        impactButton.className = "nav-link";
+
+        impactButton.dataset.page = "Impact Intelligence";
+
+        addIcon(impactButton);
+
+
+        const overviewButton = nav.querySelector(
+            '[data-page="Overview"]'
+        );
+
+        overviewButton.after(impactButton);
+
+
+        // Preserve the existing navigation system.
+
+        nav.querySelectorAll(".nav-link").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                impactSection.hidden = true;
+
+            });
+
+        });
+
+
+        impactButton.addEventListener("click", () => {
+
+            nav.querySelectorAll(".nav-link")
+                .forEach(button => {
+
+                    button.classList.toggle(
+                        "active",
+                        button === impactButton
+                    );
+
+                });
+
+            [
+                "dashboard",
+                "stock-analysis",
+                "sector-analysis",
+                "simulator",
+                "coming-soon"
+
+            ].forEach(id => {
+
+                const panel = $(id);
+
+                if (panel) panel.hidden = true;
+
+            });
+
+            impactSection.hidden = false;
+
+            $("page-title").textContent =
+                "Impact Intelligence";
+
+        });
+
+
+        const shortcut = document.createElement("button");
+
+        shortcut.className = "intelligence-shortcut";
+
+        shortcut.innerHTML = `
+            <span class="intelligence-eyebrow">
+                MARKETPULSE INTELLIGENCE
+            </span>
+
+            <strong>
+                What is moving the market?
+            </strong>
+
+            <span>
+                Explore economic movements and their
+                potential consequences across Indian sectors.
+            </span>
+
+            <span class="intelligence-action">
+                Explore intelligence →
+            </span>
+        `;
+
+        shortcut.addEventListener("click", () => {
+
+            impactButton.click();
+
+        });
+
+        const bento = dashboard.querySelector(
+            ".bento-dashboard"
+        );
+
+        if (bento) {
+
+            bento.append(shortcut);
+
+        } else {
+
+            dashboard.append(shortcut);
+
+        }
+
+    }
+
+
+    // =====================================
+    // 6. VERSION
+    // =====================================
+
+    const version = document.querySelector(".version");
+
+    if (version) {
+
+        version.textContent = "MarketPulse v1.2.2";
+
+    }
+
+})();

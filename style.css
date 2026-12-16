@@ -1267,3 +1267,405 @@ details > p:last-child {
         transition: none !important;
     }
 }
+/* =========================================
+   MARKETPULSE v1.2.2 — BENTO WORKSPACE
+   ========================================= */
+
+:root {
+    --sidebar-width: 220px;
+    --sidebar-gap: 28px;
+}
+
+
+/* NAVIGATION */
+
+.sidebar {
+    width: var(--sidebar-width);
+    transition: width 0.25s ease;
+}
+
+.sidebar nav {
+    gap: 7px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    text-align: left;
+}
+
+.nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.nav-label {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.collapse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    margin-left: auto;
+    margin-bottom: 20px;
+
+    background: #20231d;
+    color: #ffffff;
+
+    border: 1px solid #353a30;
+    border-radius: 9px;
+
+    cursor: pointer;
+}
+
+.collapse-toggle:hover {
+    background: var(--accent);
+    color: #111111;
+}
+
+
+/* COLLAPSED NAVIGATION */
+
+.sidebar-collapsed {
+    --sidebar-width: 76px;
+}
+
+.sidebar-collapsed .sidebar {
+    padding: 18px 10px;
+}
+
+.sidebar-collapsed .sidebar h2,
+.sidebar-collapsed .subtitle,
+.sidebar-collapsed .nav-label,
+.sidebar-collapsed .version,
+.sidebar-collapsed .theme-toggle {
+    display: none;
+}
+
+.sidebar-collapsed .nav-link {
+    justify-content: center;
+    padding: 14px;
+}
+
+.sidebar-collapsed .collapse-toggle {
+    margin: 0 auto 24px;
+}
+
+.main-content {
+    margin-left:
+        calc(var(--sidebar-width) + var(--sidebar-gap));
+
+    width:
+        calc(100% - var(--sidebar-width) - var(--sidebar-gap));
+
+    transition: margin-left 0.25s, width 0.25s;
+}
+
+
+/* GLOBAL SEARCH */
+
+.global-search {
+    width: min(290px, 100%);
+    padding: 13px 18px;
+
+    border: 1px solid var(--control-border);
+    border-radius: 30px !important;
+
+    background: var(--control-bg);
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+
+/* BENTO DASHBOARD */
+
+.bento-dashboard {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.65fr)
+        minmax(0, 1fr);
+
+    gap: 18px;
+
+    align-items: stretch;
+}
+
+.bento-panel {
+    min-width: 0;
+
+    padding: 24px;
+
+    border: 1px solid var(--border);
+    border-radius: 24px;
+
+    background: var(--card);
+}
+
+.bento-panel h2 {
+    margin-bottom: 20px;
+
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.bento-panel .card-grid {
+    margin-bottom: 0;
+}
+
+
+/* MARKET PERFORMANCE */
+
+.bento-market .card-grid {
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.bento-market .card:first-child {
+
+    grid-column: 1 / -1;
+
+    min-height: 205px;
+
+    background: var(--accent);
+    color: #141710;
+
+    border: none;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.bento-market .card:first-child h3 {
+    font-size: clamp(34px, 4vw, 58px);
+    letter-spacing: -2px;
+}
+
+.bento-market .card:first-child p,
+.bento-market .card:first-child small {
+    color: #34451b;
+}
+
+.bento-market .card:not(:first-child) {
+    background: var(--background);
+    min-height: 130px;
+}
+
+.bento-market .card:not(:first-child) h3 {
+    font-size: clamp(20px, 2vw, 30px);
+}
+
+
+/* ECONOMIC MONITOR */
+
+.bento-economics .card-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bento-economics .card {
+    background: var(--background);
+    padding: 18px;
+
+    border-radius: 16px;
+}
+
+.bento-economics .card h3 {
+    font-size: 27px;
+    margin: 8px 0;
+}
+
+.bento-economics .card p {
+    font-size: 12px;
+}
+
+
+/* SECTOR EXPLORER */
+
+.bento-sectors .sector-grid {
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.bento-sectors .sector {
+    background: var(--background);
+
+    font-size: 12px;
+
+    padding: 20px 8px;
+
+    overflow-wrap: anywhere;
+}
+
+.bento-sectors .sector:hover {
+    background: var(--accent);
+}
+
+
+/* INTELLIGENCE SHORTCUT */
+
+.intelligence-shortcut {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    min-height: 250px;
+
+    padding: 30px;
+
+    background: #11140e;
+    color: #ffffff;
+
+    border: 1px solid #32392b;
+    border-radius: 24px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    gap: 18px;
+}
+
+.intelligence-eyebrow {
+    color: #c6ef4e;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.intelligence-shortcut strong {
+    font-family: "Space Grotesk", sans-serif;
+
+    font-size: clamp(25px, 3vw, 40px);
+
+    line-height: 1.15;
+    letter-spacing: -1.3px;
+}
+
+.intelligence-shortcut > span:not(
+    .intelligence-eyebrow,
+    .intelligence-action
+) {
+    color: #aeb6a5;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+.intelligence-action {
+    background: #c6ef4e;
+    color: #11140e;
+
+    padding: 12px 18px;
+
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.intelligence-shortcut:hover {
+    border-color: #c6ef4e;
+}
+
+
+/* IMPACT INTELLIGENCE */
+
+#impact-intelligence {
+    margin-top: 0 !important;
+}
+
+#impact-intelligence #current-impact-results {
+    margin-top: 24px;
+}
+
+#impact-intelligence .impact-card {
+    background: var(--background);
+}
+
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+
+    .bento-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .sidebar,
+    .sidebar-collapsed .sidebar {
+        width: calc(100% - 20px);
+        padding: 16px;
+    }
+
+    .collapse-toggle {
+        display: none;
+    }
+
+    .sidebar-collapsed .sidebar h2,
+    .sidebar-collapsed .nav-label {
+        display: block;
+    }
+
+    .sidebar-collapsed .theme-toggle {
+        display: block;
+    }
+
+    .sidebar-collapsed .nav-link {
+        justify-content: flex-start;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px;
+    }
+
+    .bento-dashboard {
+        gap: 14px;
+    }
+
+    .bento-panel {
+        padding: 16px;
+        border-radius: 18px;
+    }
+
+    .bento-market .card:first-child {
+        min-height: 175px;
+    }
+
+    .bento-sectors .sector-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .global-search {
+        width: 100%;
+    }
+
+}
