@@ -12,3 +12,8 @@ venv/
 # Environment variables and API secrets
 .env
 .env.*
+# Historical financial databases
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
