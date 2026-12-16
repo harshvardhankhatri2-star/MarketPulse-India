@@ -185,91 +185,198 @@ function importCSV(text, type) {
 // 3. ECONOMIC INDUSTRY MAPPING
 // ==========================================
 
+// MarketPulse v0.7.2
+// Expanded industry classification aliases
+
 const map = {
 
     "Oil Exploration": [
         "Oil",
-        "Oil Exploration & Production"
+        "Oil Exploration & Production",
+        "Oil Exploration and Production",
+        "Oil & Gas",
+        "Oil Gas & Consumable Fuels",
+        "Energy"
     ],
 
     "Aviation": [
         "Transport Services",
         "Air Transport Service",
         "Air Transport Services",
-        "Airlines"
+        "Airlines",
+        "Aviation",
+        "Transportation"
     ],
 
     "Paints": [
         "Consumer Durables",
-        "Paints"
+        "Paints",
+        "Paints & Pigments"
     ],
 
     "Tyres": [
         "Auto Components",
+        "Automobile Components",
         "Tyres & Rubber Products",
-        "Tyres"
+        "Tyres",
+        "Automobile and Auto Components"
     ],
 
     "Oil Marketing": [
-        "Petroleum Products"
+        "Petroleum Products",
+        "Oil Marketing",
+        "Oil & Gas",
+        "Oil Gas & Consumable Fuels"
     ],
 
     "Information Technology": [
         "IT - Software",
         "IT - Services",
-        "Information Technology"
+        "IT Software",
+        "IT Services",
+        "Information Technology",
+        "Technology",
+        "IT"
     ],
 
     "Pharmaceuticals": [
         "Pharmaceuticals & Biotechnology",
-        "Pharmaceuticals"
+        "Pharmaceuticals and Biotechnology",
+        "Pharmaceuticals",
+        "Pharma",
+        "Healthcare",
+        "Health Care",
+        "Biotechnology"
     ],
 
     "Banking": [
-        "Banks"
+        "Banks",
+        "Banking",
+        "Financial Services",
+        "Private Sector Banks",
+        "Public Sector Banks"
     ],
 
     "Real Estate": [
         "Realty",
-        "Real Estate"
+        "Real Estate",
+        "Real Estate & Construction",
+        "Real Estate and Construction"
     ],
 
     "Automobile": [
-        "Automobiles"
+        "Automobiles",
+        "Automobile",
+        "Automobile and Auto Components",
+        "Automobile & Auto Components",
+        "Auto"
     ],
 
     "NBFC": [
         "Finance",
+        "Financial Services",
+        "NBFC",
+        "Non Banking Financial Company",
         "Non Banking Financial Company (NBFC)"
     ],
 
     "FMCG": [
+        "FMCG",
+        "Fast Moving Consumer Goods",
         "Food Products",
         "Beverages",
         "Personal Products",
         "Agricultural Food & Other Products",
         "Diversified FMCG",
-        "Cigarettes & Tobacco Products"
+        "Cigarettes & Tobacco Products",
+        "Consumer Staples"
     ],
 
     "Consumer Durables": [
-        "Consumer Durables"
+        "Consumer Durables",
+        "Consumer Goods",
+        "Consumer Discretionary",
+        "Household Appliances"
+    ],
+
+    "Metals": [
+        "Metals",
+        "Metals & Mining",
+        "Metals and Mining",
+        "Ferrous Metals",
+        "Non - Ferrous Metals"
+    ],
+
+    "Infrastructure": [
+        "Infrastructure",
+        "Construction",
+        "Construction Materials",
+        "Capital Goods"
+    ],
+
+    "Telecom": [
+        "Telecom",
+        "Telecommunication",
+        "Telecommunications",
+        "Telecom Services"
+    ],
+
+    "Defence": [
+        "Defence",
+        "Aerospace & Defence",
+        "Aerospace and Defence",
+        "Capital Goods"
     ]
 
 };
 
+function normalizeClassification(value) {
+
+    return String(value || "")
+        .toLowerCase()
+        .normalize("NFKC")
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9]+/g, "");
+
+}
+
 
 function candidates(sector, industries) {
 
-    const allowed = new Set(
+    const sectorKey = Object.keys(map).find(key =>
 
-        (map[sector] || []).map(norm)
+        normalizeClassification(key) ===
+        normalizeClassification(sector)
 
     );
 
-    return industries.filter(x =>
+    const aliases = [
+        sector,
+        ...(map[sectorKey] || [])
+    ];
 
-        allowed.has(norm(x.industry))
+    const allowed = new Set(
+        aliases.map(normalizeClassification)
+    );
+
+    const matches = industries.filter(company =>
+
+        allowed.has(
+            normalizeClassification(company.industry)
+        )
+
+    );
+
+    return Array.from(
+
+        new Map(
+
+            matches.map(company => [
+                norm(company.isin),
+                company
+            ])
+
+        ).values()
 
     ).sort((a, b) =>
 
@@ -278,8 +385,6 @@ function candidates(sector, industries) {
     );
 
 }
-
-
 // ==========================================
 // 4. IMPACT CALCULATION
 // ==========================================
@@ -1186,7 +1291,7 @@ const version = document.querySelector(".version");
 
 if (version) {
 
-    version.textContent = "MarketPulse v0.7";
+    version.textContent = "MarketPulse v0.7.2";
 
 }
 
