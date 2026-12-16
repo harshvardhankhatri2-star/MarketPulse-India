@@ -243,14 +243,8 @@ function analyseScenario() {
         const reason = document.createElement("p");
         reason.textContent = explanation;
 
-        const companies = document.createElement("div");
-
-        companies.className = "company-list";
-
-        companies.textContent =
-            "Related companies: " +
-            sector.companies.join(", ");
-
+       
+const companies = createCompanyExposureList(sector);
         card.append(title, status, reason, companies);
 
         results.appendChild(card);
@@ -362,3 +356,202 @@ stockSearch.addEventListener("input", function () {
     renderStocks(matchingStocks);
 
 });
+
+// MarketPulse v0.6
+// Dynamic Industry Exposure Mapping
+
+const INDUSTRY_MAP = {
+
+    "Oil Exploration": [
+        "Oil"
+    ],
+
+    "Aviation": [
+        "Transport Services"
+    ],
+
+    "Paints": [
+        "Consumer Durables"
+    ],
+
+    "Tyres": [
+        "Auto Components"
+    ],
+
+    "Oil Marketing": [
+        "Petroleum Products"
+    ],
+
+    "Information Technology": [
+        "IT - Software",
+        "IT - Services",
+        "Information Technology"
+    ],
+
+    "Pharmaceuticals": [
+        "Pharmaceuticals & Biotechnology",
+        "Pharmaceuticals"
+    ],
+
+    "Banking": [
+        "Banks"
+    ],
+
+    "Real Estate": [
+        "Realty",
+        "Real Estate"
+    ],
+
+    "Automobile": [
+        "Automobiles"
+    ],
+
+    "NBFC": [
+        "Finance"
+    ],
+
+    "FMCG": [
+        "Food Products",
+        "Beverages",
+        "Personal Products",
+        "Agricultural Food & Other Products",
+        "Diversified FMCG",
+        "Cigarettes & Tobacco Products"
+    ],
+
+    "Consumer Durables": [
+        "Consumer Durables"
+    ]
+
+};
+
+
+// Industries whose classifications are broader
+// than the economic exposure being analysed.
+
+const BROAD_EXPOSURES = new Set([
+    "Oil Exploration",
+    "Aviation",
+    "Paints",
+    "Tyres",
+    "Oil Marketing",
+    "NBFC",
+    "FMCG"
+]);
+
+
+function normalizeIndustry(value) {
+
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+
+}
+
+
+function getScenarioCompanies(sectorName) {
+
+    const mappedIndustries =
+        INDUSTRY_MAP[sectorName] || [];
+
+    const allowedIndustries = new Set(
+        mappedIndustries.map(normalizeIndustry)
+    );
+
+    const matchedCompanies = industryDatabase.filter(
+        stock => allowedIndustries.has(
+            normalizeIndustry(stock.industry)
+        )
+    );
+
+    const uniqueCompanies = Array.from(
+        new Map(
+            matchedCompanies.map(stock => [
+                stock.isin,
+                stock
+            ])
+        ).values()
+    );
+
+    return uniqueCompanies.sort((a, b) =>
+        a.name.localeCompare(b.name)
+    );
+
+}
+
+
+function createCompanyExposureList(sector) {
+
+    const container = document.createElement("div");
+
+    container.className = "company-list";
+
+    if (industryDatabase.length === 0) {
+
+        container.textContent =
+            "Import the Nifty 500 database in Sector Analysis " +
+            "to identify related companies.";
+
+        return container;
+
+    }
+
+    const companies =
+        getScenarioCompanies(sector.name);
+
+    if (companies.length === 0) {
+
+        container.textContent =
+            "No matching industry classifications found " +
+            "in the imported database.";
+
+        return container;
+
+    }
+
+    const details = document.createElement("details");
+
+    const summary = document.createElement("summary");
+
+    const broad = BROAD_EXPOSURES.has(sector.name);
+
+    summary.textContent =
+        companies.length +
+        (broad
+            ? " industry candidates — exposure unverified"
+            : " industry-matched securities");
+
+    summary.style.cursor = "pointer";
+    summary.style.color = "var(--accent)";
+
+    details.appendChild(summary);
+
+    companies.forEach(company => {
+
+        const item = document.createElement("p");
+
+        item.textContent =
+            company.symbol + " — " +
+            company.name + " | " +
+            company.industry;
+
+        details.appendChild(item);
+
+    });
+
+    container.appendChild(details);
+
+    const note = document.createElement("p");
+
+    note.textContent = broad
+        ? "This industry category is broader than the target " +
+          "sector. Individual company exposure requires verification."
+        : "Industry membership does not establish individual " +
+          "company sensitivity or predicted stock returns.";
+
+    container.appendChild(note);
+
+    return container;
+
+}
