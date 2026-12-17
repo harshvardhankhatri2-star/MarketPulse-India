@@ -1,4 +1,3 @@
-
 {
     "crude_oil": {
         "name": "Brent Crude Oil",
@@ -6,126 +5,330 @@
         "sectors": [
             {
                 "name": "Oil Exploration",
-                "companies": ["ONGC", "Oil India"],
+                "companies": [
+                    "ONGC",
+                    "Oil India"
+                ],
                 "direction": 1,
                 "reason": "Higher crude oil prices may increase revenue for upstream oil producers."
             },
             {
                 "name": "Aviation",
-                "companies": ["InterGlobe Aviation"],
+                "companies": [
+                    "InterGlobe Aviation"
+                ],
                 "direction": -1,
                 "reason": "Higher aviation fuel prices may increase operating expenses."
             },
             {
                 "name": "Paints",
-                "companies": ["Asian Paints", "Berger Paints"],
+                "companies": [
+                    "Asian Paints",
+                    "Berger Paints"
+                ],
                 "direction": -1,
                 "reason": "Petroleum-derived raw materials may become more expensive."
             },
             {
                 "name": "Tyres",
-                "companies": ["MRF", "Apollo Tyres", "CEAT"],
+                "companies": [
+                    "MRF",
+                    "Apollo Tyres",
+                    "CEAT"
+                ],
                 "direction": -1,
                 "reason": "Higher petroleum-related input costs may compress margins."
             },
             {
                 "name": "Oil Marketing",
-                "companies": ["IOC", "BPCL", "HPCL"],
+                "companies": [
+                    "IOC",
+                    "BPCL",
+                    "HPCL"
+                ],
                 "direction": 0,
                 "reason": "Impact depends on retail fuel prices, refining margins and government policy."
             }
         ]
     },
-
     "usd_inr": {
         "name": "USD/INR Exchange Rate",
         "unit": "%",
         "sectors": [
             {
                 "name": "Information Technology",
-                "companies": ["TCS", "Infosys", "Wipro", "HCLTech"],
+                "companies": [
+                    "TCS",
+                    "Infosys",
+                    "Wipro",
+                    "HCLTech"
+                ],
                 "direction": 1,
                 "reason": "A weaker rupee may increase the rupee value of dollar-denominated revenue."
             },
             {
                 "name": "Pharmaceuticals",
-                "companies": ["Sun Pharma", "Dr Reddy's", "Cipla"],
+                "companies": [
+                    "Sun Pharma",
+                    "Dr Reddy's",
+                    "Cipla"
+                ],
                 "direction": 0,
                 "reason": "Export benefits may be offset by imported inputs and currency hedging."
             },
             {
                 "name": "Aviation",
-                "companies": ["InterGlobe Aviation"],
+                "companies": [
+                    "InterGlobe Aviation"
+                ],
                 "direction": -1,
                 "reason": "Dollar-denominated fuel, leasing and maintenance costs may increase."
             },
             {
                 "name": "Oil Marketing",
-                "companies": ["IOC", "BPCL", "HPCL"],
+                "companies": [
+                    "IOC",
+                    "BPCL",
+                    "HPCL"
+                ],
                 "direction": -1,
                 "reason": "Imported crude oil may become more expensive in rupee terms, subject to pricing and hedging."
             }
         ]
     },
-
     "repo_rate": {
         "name": "RBI Repo Rate",
         "unit": "bps",
         "sectors": [
             {
                 "name": "Banking",
-                "companies": ["HDFC Bank", "ICICI Bank", "SBI"],
+                "companies": [
+                    "HDFC Bank",
+                    "ICICI Bank",
+                    "SBI"
+                ],
                 "direction": 0,
                 "reason": "Impact depends on loan repricing, deposit costs and credit demand."
             },
             {
                 "name": "Real Estate",
-                "companies": ["DLF", "Godrej Properties"],
+                "companies": [
+                    "DLF",
+                    "Godrej Properties"
+                ],
                 "direction": -1,
                 "reason": "Higher home loan interest rates may reduce housing affordability."
             },
             {
                 "name": "Automobile",
-                "companies": ["Maruti Suzuki", "Mahindra & Mahindra"],
+                "companies": [
+                    "Maruti Suzuki",
+                    "Mahindra & Mahindra"
+                ],
                 "direction": -1,
                 "reason": "Higher vehicle financing costs may weaken consumer demand."
             },
             {
                 "name": "NBFC",
-                "companies": ["Bajaj Finance", "Shriram Finance"],
+                "companies": [
+                    "Bajaj Finance",
+                    "Shriram Finance"
+                ],
                 "direction": -1,
                 "reason": "Higher borrowing costs may put pressure on financing margins."
             }
         ]
     },
-
     "inflation": {
         "name": "Consumer Price Inflation",
         "unit": "pp",
         "sectors": [
             {
                 "name": "FMCG",
-                "companies": ["HUL", "ITC", "Nestle India"],
+                "companies": [
+                    "HUL",
+                    "ITC",
+                    "Nestle India"
+                ],
                 "direction": 0,
                 "reason": "Impact depends on pricing power, input costs and consumer demand."
             },
             {
                 "name": "Consumer Durables",
-                "companies": ["Voltas", "Havells"],
+                "companies": [
+                    "Voltas",
+                    "Havells"
+                ],
                 "direction": -1,
                 "reason": "Reduced household purchasing power may weaken discretionary spending."
             },
             {
                 "name": "Automobile",
-                "companies": ["Maruti Suzuki", "Mahindra & Mahindra"],
+                "companies": [
+                    "Maruti Suzuki",
+                    "Mahindra & Mahindra"
+                ],
                 "direction": -1,
                 "reason": "Higher production costs and weaker purchasing power may reduce profitability."
             },
             {
                 "name": "Real Estate",
-                "companies": ["DLF", "Godrej Properties"],
+                "companies": [
+                    "DLF",
+                    "Godrej Properties"
+                ],
                 "direction": 0,
                 "reason": "Property values, construction costs and interest rates may respond differently."
+            }
+        ]
+    },
+    "gold": {
+        "name": "Gold Futures",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Jewellery",
+                "direction": 0,
+                "reason": "Higher gold prices may increase inventory values but reduce jewellery affordability.",
+                "companies": []
+            },
+            {
+                "name": "NBFC",
+                "direction": 0,
+                "reason": "Gold-backed lenders may experience changes in collateral values and borrowing demand.",
+                "companies": []
+            }
+        ]
+    },
+    "natural_gas": {
+        "name": "Natural Gas Futures",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Gas Producers",
+                "direction": 1,
+                "reason": "Higher realised gas prices may benefit producers, subject to contracts and regulation.",
+                "companies": []
+            },
+            {
+                "name": "Chemicals",
+                "direction": -1,
+                "reason": "Higher gas prices may increase feedstock and production expenses.",
+                "companies": []
+            },
+            {
+                "name": "Fertilizers",
+                "direction": 0,
+                "reason": "Higher gas costs may increase production expenses, depending on subsidy arrangements.",
+                "companies": []
+            }
+        ]
+    },
+    "silver": {
+        "name": "Silver Futures",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Metals",
+                "direction": 0,
+                "reason": "Effects depend on whether companies produce silver or consume it as an industrial input.",
+                "companies": []
+            },
+            {
+                "name": "Solar Equipment",
+                "direction": -1,
+                "reason": "Higher silver prices may increase certain photovoltaic manufacturing costs.",
+                "companies": []
+            }
+        ]
+    },
+    "copper": {
+        "name": "Copper Futures",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Copper Producers",
+                "direction": 1,
+                "reason": "Higher realised copper prices may improve producer revenues.",
+                "companies": []
+            },
+            {
+                "name": "Capital Goods",
+                "direction": -1,
+                "reason": "Copper-intensive manufacturers may face higher material costs.",
+                "companies": []
+            },
+            {
+                "name": "Consumer Durables",
+                "direction": -1,
+                "reason": "Electrical appliances may become more expensive to manufacture.",
+                "companies": []
+            }
+        ]
+    },
+    "us_yield": {
+        "name": "US 10-Year Treasury Yield",
+        "unit": "bps",
+        "sectors": [
+            {
+                "name": "Information Technology",
+                "direction": 0,
+                "reason": "Higher global discount rates may pressure valuations, while demand and currency effects may offset the impact.",
+                "companies": []
+            },
+            {
+                "name": "Real Estate",
+                "direction": 0,
+                "reason": "Global financing conditions and capital flows may affect interest-sensitive assets.",
+                "companies": []
+            },
+            {
+                "name": "Banking",
+                "direction": 0,
+                "reason": "Global yield movements may influence capital flows and funding conditions.",
+                "companies": []
+            }
+        ]
+    },
+    "dollar_index": {
+        "name": "Dollar Index",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Information Technology",
+                "direction": 0,
+                "reason": "A stronger dollar may influence export revenues, but USD/INR and hedging determine the actual effect.",
+                "companies": []
+            },
+            {
+                "name": "Oil Marketing",
+                "direction": 0,
+                "reason": "Dollar strength may affect commodity import costs and exchange rates.",
+                "companies": []
+            },
+            {
+                "name": "Metals",
+                "direction": 0,
+                "reason": "Dollar strength may influence global commodity demand and prices.",
+                "companies": []
+            }
+        ]
+    },
+    "india_vix": {
+        "name": "India VIX",
+        "unit": "%",
+        "sectors": [
+            {
+                "name": "Banking",
+                "direction": 0,
+                "reason": "Rising implied volatility indicates increased expected market uncertainty, not a guaranteed direction of bank share prices.",
+                "companies": []
+            },
+            {
+                "name": "Financial Services",
+                "direction": 0,
+                "reason": "Volatility may affect trading activity, valuations and risk appetite differently.",
+                "companies": []
             }
         ]
     }

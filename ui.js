@@ -824,3 +824,508 @@
     }
 
 })();
+/* =========================================
+   MarketPulse v1.2.4
+   Interactive Indicator Panels
+   ========================================= */
+
+(() => {
+
+    "use strict";
+
+    function createIndicatorTabs(selector) {
+
+        const panel = document.querySelector(selector);
+
+        if (!panel) return;
+
+        const grid = panel.querySelector(".card-grid");
+
+        if (!grid || panel.querySelector(".indicator-tabs")) {
+            return;
+        }
+
+        const cards = Array.from(grid.children)
+            .filter(card => card.classList.contains("card"));
+
+        if (cards.length < 2) return;
+
+        const tabs = document.createElement("div");
+
+        tabs.className = "indicator-tabs";
+
+        tabs.setAttribute("role", "tablist");
+
+        tabs.setAttribute(
+            "aria-label",
+            panel.querySelector("h2")?.textContent
+                || "Financial indicators"
+        );
+
+        const buttons = [];
+
+        const prefix = selector.replace(/[^a-z0-9]/gi, "");
+
+        const shortNames = {
+
+            "Brent Crude Oil": "Crude Oil",
+
+            "USD / INR": "USD/INR",
+
+            "RBI Repo Rate": "Repo Rate",
+
+            "Consumer Price Inflation": "Inflation"
+
+        };
+
+
+        function selectIndicator(index, focus = false) {
+
+            cards.forEach((card, i) => {
+
+                const active = i === index;
+
+                card.hidden = !active;
+
+                buttons[i].classList.toggle(
+                    "selected",
+                    active
+                );
+
+                buttons[i].setAttribute(
+                    "aria-selected",
+                    String(active)
+                );
+
+                buttons[i].tabIndex = active ? 0 : -1;
+
+            });
+
+            if (focus) {
+
+                buttons[index].focus();
+
+                buttons[index].scrollIntoView({
+
+                    behavior: "smooth",
+
+                    block: "nearest",
+
+                    inline: "nearest"
+
+                });
+
+            }
+
+        }
+
+
+        cards.forEach((card, index) => {
+
+            const name = card.querySelector("p")
+                ?.textContent.trim() || "Indicator";
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "indicator-tab";
+
+            button.textContent = shortNames[name] || name;
+
+            button.id = `${prefix}-tab-${index}`;
+
+            card.id = card.id || `${prefix}-panel-${index}`;
+
+            button.setAttribute("role", "tab");
+
+            button.setAttribute(
+                "aria-controls",
+                card.id
+            );
+
+            card.setAttribute("role", "tabpanel");
+
+            card.setAttribute(
+                "aria-labelledby",
+                button.id
+            );
+
+            button.addEventListener("click", () => {
+
+                selectIndicator(index, true);
+
+            });
+
+            buttons.push(button);
+
+            tabs.append(button);
+
+        });
+
+
+        // Keyboard navigation
+
+        tabs.addEventListener("keydown", event => {
+
+            const current = buttons.indexOf(
+                document.activeElement
+            );
+
+            if (current < 0) return;
+
+            let next = current;
+
+            if (event.key === "ArrowRight") {
+
+                next = (current + 1) % buttons.length;
+
+            } else if (event.key === "ArrowLeft") {
+
+                next = (
+                    current - 1 + buttons.length
+                ) % buttons.length;
+
+            } else if (event.key === "Home") {
+
+                next = 0;
+
+            } else if (event.key === "End") {
+
+                next = buttons.length - 1;
+
+            } else {
+
+                return;
+
+            }
+
+            event.preventDefault();
+
+            selectIndicator(next, true);
+
+        });
+
+
+        grid.before(tabs);
+
+        grid.classList.add("indicator-display");
+
+        selectIndicator(0);
+
+    }
+
+
+    // Apply tabs to both dashboard panels
+
+    createIndicatorTabs(".bento-market");
+
+    createIndicatorTabs(".bento-economics");
+
+
+    const version = document.querySelector(".version");
+
+    if (version) {
+
+        version.textContent = "MarketPulse v1.2.4";
+
+    }
+
+})();
+/* =========================================
+   MarketPulse v1.2.5
+   Impact Intelligence Tabs
+   ========================================= */
+
+(() => {
+
+    "use strict";
+
+    const results = document.getElementById(
+        "current-impact-results"
+    );
+
+    if (!results) return;
+
+    let activeFactor = null;
+
+    let observer;
+
+    const shortNames = {
+
+        "Brent Crude Oil Futures": "Crude Oil",
+
+        "USD/INR": "USD/INR",
+
+        "Gold Futures": "Gold",
+
+        "Natural Gas Futures": "Natural Gas",
+
+        "US 10-Year Treasury Yield": "Bond Yields",
+
+        "RBI Repo Rate": "Repo Rate",
+
+        "Consumer Price Inflation": "Inflation"
+
+    };
+
+
+    function buildImpactTabs() {
+
+        // Prevent duplicate tab bars
+
+        if (results.querySelector(".impact-tabs")) {
+            return;
+        }
+
+        const nodes = Array.from(results.children);
+
+        const groups = [];
+
+        let current = null;
+
+
+        // Group each economic factor with its analysis
+
+        nodes.forEach(node => {
+
+            if (node.tagName === "H2") {
+
+                const heading = node.textContent.trim();
+
+                const name = heading.replace(
+                  /\s+[+-]?\d+(?:\.\d+)?\s*(?:%|bps|pp)$/,
+                    ""
+                );
+
+                current = {
+                    name: name,
+                    nodes: []
+                };
+
+                groups.push(current);
+
+            }
+
+            if (current) {
+
+                current.nodes.push(node);
+
+            }
+
+        });
+
+
+        if (!groups.length) return;
+
+
+        // Temporarily stop observing DOM changes
+
+        observer.disconnect();
+
+        try {
+
+            const tabs = document.createElement("div");
+
+            tabs.className =
+                "indicator-tabs impact-tabs";
+
+            tabs.setAttribute("role", "tablist");
+
+            tabs.setAttribute(
+                "aria-label",
+                "Economic impact factors"
+            );
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "impact-tab-content";
+
+            const buttons = [];
+
+            const panels = [];
+
+
+            function selectFactor(index, focus = false) {
+
+                activeFactor = groups[index].name;
+
+                buttons.forEach((button, i) => {
+
+                    const selected = i === index;
+
+                    button.classList.toggle(
+                        "selected",
+                        selected
+                    );
+
+                    button.setAttribute(
+                        "aria-selected",
+                        String(selected)
+                    );
+
+                    button.tabIndex = selected ? 0 : -1;
+
+                    panels[i].hidden = !selected;
+
+                });
+
+                if (focus) {
+
+                    buttons[index].focus();
+
+                    buttons[index].scrollIntoView({
+                        block: "nearest",
+                        inline: "nearest"
+                    });
+
+                }
+
+            }
+
+
+            groups.forEach((group, index) => {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+
+                button.className = "indicator-tab";
+
+                button.textContent =
+                    shortNames[group.name] ||
+                    group.name;
+
+                button.id = `impact-tab-${index}`;
+
+                button.setAttribute("role", "tab");
+
+                button.setAttribute(
+                    "aria-controls",
+                    `impact-panel-${index}`
+                );
+
+
+                const panel =
+                    document.createElement("section");
+
+                panel.className = "impact-factor-panel";
+
+                panel.id = `impact-panel-${index}`;
+
+                panel.setAttribute("role", "tabpanel");
+
+                panel.setAttribute(
+                    "aria-labelledby",
+                    button.id
+                );
+
+                panel.append(...group.nodes);
+
+                button.addEventListener("click", () => {
+
+                    selectFactor(index, true);
+
+                });
+
+                buttons.push(button);
+
+                panels.push(panel);
+
+                tabs.append(button);
+
+                wrapper.append(panel);
+
+            });
+
+
+            // Keyboard navigation
+
+            tabs.addEventListener("keydown", event => {
+
+                const index = buttons.indexOf(
+                    document.activeElement
+                );
+
+                if (index < 0) return;
+
+                let next = index;
+
+                if (event.key === "ArrowRight") {
+
+                    next = (index + 1) % buttons.length;
+
+                } else if (event.key === "ArrowLeft") {
+
+                    next = (
+                        index - 1 + buttons.length
+                    ) % buttons.length;
+
+                } else if (event.key === "Home") {
+
+                    next = 0;
+
+                } else if (event.key === "End") {
+
+                    next = buttons.length - 1;
+
+                } else {
+
+                    return;
+
+                }
+
+                event.preventDefault();
+
+                selectFactor(next, true);
+
+            });
+
+
+            results.prepend(tabs, wrapper);
+
+
+            // Restore the selected factor after refresh
+
+            const previous = groups.findIndex(
+                group => group.name === activeFactor
+            );
+
+            selectFactor(previous >= 0 ? previous : 0);
+
+        } finally {
+
+            observer.observe(results, {
+                childList: true
+            });
+
+        }
+
+    }
+
+
+    // Rebuild tabs when financial analysis updates
+
+    observer = new MutationObserver(() => {
+
+        buildImpactTabs();
+
+    });
+
+    observer.observe(results, {
+        childList: true
+    });
+
+    buildImpactTabs();
+
+
+    const version = document.querySelector(".version");
+
+    if (version) {
+
+        version.textContent = "MarketPulse v1.2.5";
+
+    }
+
+})();

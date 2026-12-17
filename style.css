@@ -1747,3 +1747,265 @@ details > p:last-child {
         height: 260px;
     }
 }
+/* =========================================
+   MARKETPULSE — SLIDING INDICATOR TABS
+   ========================================= */
+
+.indicator-tabs {
+
+    display: flex;
+
+    gap: 6px;
+
+    padding: 6px;
+
+    margin-bottom: 20px;
+
+    background: var(--background);
+
+    border: 1px solid var(--border);
+
+    border-radius: 14px;
+
+    overflow-x: auto;
+
+    scrollbar-width: thin;
+
+    scroll-snap-type: x proximity;
+
+}
+
+
+.indicator-tab {
+
+    flex: 0 0 auto;
+
+    padding: 12px 18px;
+
+    border: 1px solid transparent;
+
+    border-radius: 10px;
+
+    background: transparent;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    scroll-snap-align: start;
+
+    transition: background 0.2s,
+                color 0.2s;
+
+}
+
+
+.indicator-tab:hover {
+
+    background: var(--hover-bg);
+
+    color: var(--text);
+
+}
+
+
+.indicator-tab.selected {
+
+    background: var(--accent);
+
+    color: #151714;
+
+    border-color: var(--accent);
+
+}
+
+
+.bento-market .indicator-display,
+.bento-economics .indicator-display {
+
+    display: block;
+
+    margin: 0;
+
+}
+
+
+.bento-market .indicator-display > .card {
+
+    min-height: 230px;
+
+    background: var(--accent);
+
+    color: #151714;
+
+    border: none;
+
+    padding: 30px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    border-radius: 20px;
+
+}
+
+
+.bento-market .indicator-display > .card h3 {
+
+    font-size: clamp(32px, 4vw, 58px);
+
+    letter-spacing: -2px;
+
+}
+
+
+.bento-market .indicator-display > .card p,
+.bento-market .indicator-display > .card small {
+
+    color: #34451b;
+
+}
+
+
+.bento-economics .indicator-display > .card {
+
+    min-height: 230px;
+
+    padding: 28px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    background: var(--background);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+}
+
+
+.bento-economics .indicator-display > .card h3 {
+
+    font-size: clamp(30px, 3vw, 46px);
+
+}
+
+
+.indicator-display > .card[hidden] {
+
+    display: none !important;
+
+}
+
+
+@media (max-width: 768px) {
+
+    .indicator-tab {
+
+        padding: 10px 14px;
+
+        font-size: 11px;
+
+    }
+
+    .bento-market .indicator-display > .card,
+    .bento-economics .indicator-display > .card {
+
+        min-height: 180px;
+
+        padding: 22px;
+
+    }
+
+}
+/* =========================================
+   IMPACT INTELLIGENCE — SLIDING TABS
+   ========================================= */
+
+.impact-tabs {
+
+    width: 100%;
+
+    margin-top: 12px;
+    margin-bottom: 16px;
+
+    padding: 8px;
+
+}
+
+.impact-tabs .indicator-tab {
+
+    padding: 13px 22px;
+
+    font-size: 13px;
+
+}
+
+.impact-tab-content {
+
+    min-width: 0;
+
+    width: 100%;
+
+}
+
+.impact-factor-panel {
+
+    display: grid;
+
+    gap: 16px;
+
+}
+
+.impact-factor-panel > h2 {
+
+    margin-top: 12px !important;
+
+    font-size: 28px;
+
+}
+
+.impact-factor-panel > p {
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+}
+
+.impact-factor-panel[hidden] {
+
+    display: none !important;
+
+}
+
+@media (max-width: 768px) {
+
+    .impact-tabs .indicator-tab {
+
+        padding: 11px 16px;
+
+        font-size: 12px;
+
+    }
+
+    .impact-factor-panel > h2 {
+
+        font-size: 22px;
+
+    }
+
+}

@@ -16,11 +16,27 @@
         "Brent Crude Oil": "Brent Crude Oil Futures",
         "USD / INR": "USD/INR"
     };
+const factorMapping = {
 
-    const factorMapping = {
-        "Brent Crude Oil Futures": "crude_oil",
-        "USD/INR": "usd_inr"
-    };
+    "Brent Crude Oil Futures": "crude_oil",
+
+    "USD/INR": "usd_inr",
+
+    "Gold Futures": "gold",
+
+    "Natural Gas Futures": "natural_gas",
+
+    "Silver Futures": "silver",
+
+    "Copper Futures": "copper",
+
+    "US 10-Year Treasury Yield": "us_yield",
+
+    "Dollar Index": "dollar_index",
+
+    "India VIX": "india_vix"
+
+};
 
     function element(tag, text) {
         const node = document.createElement(tag);
@@ -232,11 +248,17 @@
 
             }
 
-            const change = record.change_percent;
+           const change = factor.unit === "bps"
+    ? record.change * 100
+    : record.change_percent;
+
+const changeLabel =
+    `${change > 0 ? "+" : ""}${change.toFixed(2)} ` +
+    factor.unit;
 
             const heading = element(
                 "h2",
-                marketName + " " + signed(change)
+               marketName + " " + changeLabel
             );
 
             heading.style.color = movementColor(change);
@@ -495,7 +517,7 @@ setInterval(() => {
 
     }
 
-}, 60 * 1000);
+}, 30 * 1000);
 
 
 // Refresh immediately when returning to the website.

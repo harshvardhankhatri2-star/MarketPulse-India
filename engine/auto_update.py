@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 # Configuration
 
-UPDATE_INTERVAL = 15 * 60
+UPDATE_INTERVAL = 2 * 60
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -54,7 +54,7 @@ def update_market():
 def main():
 
     print("MarketPulse v1.0 Auto Update Engine")
-    print("Update interval: 15 minutes")
+    print("Update interval: 2 minutes")
     print("Press Ctrl+C to stop.")
 
     try:
@@ -63,7 +63,7 @@ def main():
 
             update_market()
 
-            print("\nNext update in 15 minutes.")
+            print("\nNext update in 2 minutes.")
 
             time.sleep(UPDATE_INTERVAL)
 
