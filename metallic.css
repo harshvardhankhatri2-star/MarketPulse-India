@@ -591,3 +591,116 @@ body {
     font-variant-numeric: tabular-nums;
 
 }
+/* =========================================
+   ECONOMIC SENSITIVITY MATRIX
+   ========================================= */
+
+.heatmap-container {
+
+    overflow: auto;
+
+    max-height: 700px;
+
+}
+
+.sensitivity-table {
+
+    width: 100%;
+
+    white-space: nowrap;
+
+}
+
+.sensitivity-table th {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 2;
+
+}
+
+.sensitivity-table th:first-child,
+.sensitivity-table td:first-child {
+
+    position: sticky;
+
+    left: 0;
+
+    background: var(--card);
+
+    z-index: 1;
+
+    font-weight: 700;
+
+}
+
+.sensitivity-table th:first-child {
+
+    z-index: 3;
+
+}
+
+.sensitivity-table td {
+
+    padding: 6px;
+
+}
+
+.heatmap-cell {
+
+    width: 100%;
+
+    min-width: 100px;
+
+    padding: 15px 12px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+
+    color: var(--text);
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    cursor: pointer;
+
+    transition:
+
+        transform 0.2s,
+
+        box-shadow 0.2s;
+
+}
+
+.heatmap-cell:hover {
+
+    transform: scale(1.035);
+
+    box-shadow: 0 4px 12px #00000015;
+
+}
+
+.heatmap-note,
+#heatmap-status {
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+    margin: 14px 0;
+
+}
+
+#heatmap-details p {
+
+    margin: 12px 0;
+
+}
