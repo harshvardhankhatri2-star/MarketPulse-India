@@ -23,3 +23,5 @@ data/historical-charts.tmp
 data/imports/
 data/company-database.json
 data/company-database.tmp
+data/sensitivities.json
+data/sensitivities.tmp

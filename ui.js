@@ -1919,6 +1919,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const scrollPosition = popupContent.scrollTop;
 
         popupContent.replaceChildren(copy);
+        if (window.MarketPulseStatistics) {
+
+    window.MarketPulseStatistics.render(
+
+        copy,
+
+        name,
+
+        factorHeading
+
+    );
+
+} else {
+
+    const warning = document.createElement("p");
+
+    warning.textContent =
+
+        "Statistical interface has not loaded.";
+
+    copy.append(warning);
+
+}
 
         popupContent.scrollTop = scrollPosition;
 
