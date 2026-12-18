@@ -1329,3 +1329,801 @@
     }
 
 })();
+/* =========================================
+   MarketPulse v1.4.1
+   Focused Economic Intelligence Interface
+   ========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const nav = document.querySelector(".sidebar nav");
+
+    if (!nav) return;
+
+
+    // =====================================
+    // 1. CLEAN UP NAVIGATION
+    // =====================================
+
+    const hiddenPages = [
+
+        "Portfolio",
+
+        "Stock Analysis",
+
+        "Sector Analysis",
+
+        "Event Intelligence"
+
+    ];
+
+    nav.querySelectorAll(".nav-link").forEach(button => {
+
+        if (hiddenPages.includes(button.dataset.page)) {
+
+            button.hidden = true;
+
+        }
+
+    });
+
+
+    // Remove global stock search temporarily
+
+    document.querySelector(".global-search")
+        ?.remove();
+
+
+    // Hide the decorative sector grid
+
+    const sectorPanel = document.querySelector(
+        ".bento-sectors"
+    );
+
+    if (sectorPanel) {
+        sectorPanel.hidden = true;
+    }
+
+
+    // =====================================
+    // 2. HISTORICAL RESEARCH PAGE
+    // =====================================
+
+    const chartPanel = $("historical-chart")
+        ?.closest("section");
+
+    const main = document.querySelector(
+        ".main-content"
+    );
+
+    if (chartPanel && main) {
+
+        chartPanel.id = "historical-research";
+
+        chartPanel.hidden = true;
+
+        main.insertBefore(
+            chartPanel,
+            main.querySelector("footer")
+        );
+
+
+        const historyButton =
+            document.createElement("button");
+
+        historyButton.type = "button";
+
+        historyButton.className = "nav-link";
+
+        historyButton.dataset.page =
+            "Historical Research";
+
+        historyButton.title =
+            "Historical Research";
+
+        historyButton.setAttribute(
+            "aria-label",
+            "Historical Research"
+        );
+
+        historyButton.innerHTML = `
+            <span class="nav-icon"
+                  aria-hidden="true">↗</span>
+
+            <span class="nav-label">
+                Historical Research
+            </span>
+        `;
+
+
+        // Hide research page when navigating elsewhere
+
+        nav.querySelectorAll(".nav-link")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    chartPanel.hidden = true;
+
+                    const title = $("page-title");
+
+                    if (
+                        title &&
+                        button.dataset.page === "Scenario Simulator"
+                    ) {
+
+                        title.textContent = "Scenario Lab";
+
+                    }
+
+                });
+
+            });
+
+
+        historyButton.addEventListener("click", () => {
+
+            nav.querySelectorAll(".nav-link")
+                .forEach(button => {
+
+                    button.classList.toggle(
+                        "active",
+                        button === historyButton
+                    );
+
+                });
+
+
+            [
+
+                "dashboard",
+
+                "stock-analysis",
+
+                "sector-analysis",
+
+                "simulator",
+
+                "coming-soon",
+
+                "impact-intelligence"
+
+            ].forEach(id => {
+
+                const panel = $(id);
+
+                if (panel) {
+                    panel.hidden = true;
+                }
+
+            });
+
+
+            chartPanel.hidden = false;
+
+            $("page-title").textContent =
+                "Historical Research";
+
+
+            // Allow Chart.js to resize after becoming visible
+
+            requestAnimationFrame(() => {
+
+                if (typeof Chart !== "undefined") {
+
+                    Chart.getChart(
+                        $("historical-chart")
+                    )?.resize();
+
+                }
+
+            });
+
+        });
+
+
+        nav.append(historyButton);
+
+    }
+
+
+    // =====================================
+    // 3. IMPACT CLASSIFICATION FILTERS
+    // =====================================
+
+    const results = $("current-impact-results");
+
+    if (results) {
+
+        let selectedFilter = "all";
+
+        const filters = document.createElement("div");
+
+        filters.className = "impact-filters";
+
+        filters.setAttribute(
+            "role",
+            "group"
+        );
+
+        filters.setAttribute(
+            "aria-label",
+            "Filter economic impacts"
+        );
+
+
+        const options = {
+
+            all: "All Impacts",
+
+            positive: "Potentially Positive",
+
+            negative: "Potentially Negative",
+
+            conditional: "Conditional"
+
+        };
+
+
+        const emptyMessage =
+            document.createElement("p");
+
+        emptyMessage.className = "impact-filter-empty";
+
+        emptyMessage.textContent =
+            "No impacts match this filter.";
+
+        emptyMessage.hidden = true;
+
+
+        function applyFilter() {
+
+            const cards = Array.from(
+
+                results.querySelectorAll(".impact-card")
+
+            );
+
+            cards.forEach(card => {
+
+                card.hidden =
+
+                    selectedFilter !== "all" &&
+
+                    !card.classList.contains(
+                        selectedFilter
+                    );
+
+            });
+
+
+            const activePanel = results.querySelector(
+                ".impact-factor-panel:not([hidden])"
+            );
+
+            const visibleCards = cards.filter(card =>
+
+                !card.hidden &&
+
+                (
+                    !activePanel ||
+                    activePanel.contains(card)
+                )
+
+            );
+
+            emptyMessage.hidden =
+
+                cards.length === 0 ||
+                visibleCards.length > 0;
+
+        }
+
+
+        for (const [value, label]
+            of Object.entries(options)) {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className =
+
+                "impact-filter" +
+
+                (value === "all" ? " selected" : "");
+
+            button.textContent = label;
+
+            button.dataset.filter = value;
+
+            button.setAttribute(
+                "aria-pressed",
+                String(value === "all")
+            );
+
+
+            button.addEventListener("click", () => {
+
+                selectedFilter = value;
+
+                filters.querySelectorAll("button")
+                    .forEach(item => {
+
+                        const active = item === button;
+
+                        item.classList.toggle(
+                            "selected",
+                            active
+                        );
+
+                        item.setAttribute(
+                            "aria-pressed",
+                            String(active)
+                        );
+
+                    });
+
+                applyFilter();
+
+            });
+
+            filters.append(button);
+
+        }
+
+
+        results.before(filters);
+
+        results.after(emptyMessage);
+
+
+        // Preserve filters during automatic updates
+
+        new MutationObserver(applyFilter).observe(
+            results,
+            {
+                childList: true,
+                subtree: true
+            }
+        );
+
+
+        // Recalculate when economic factor tabs change
+
+        results.addEventListener("click", () => {
+
+            requestAnimationFrame(applyFilter);
+
+        });
+
+        results.addEventListener("keydown", () => {
+
+            requestAnimationFrame(applyFilter);
+
+        });
+
+        applyFilter();
+
+    }
+
+
+    // =====================================
+    // 4. VERSION UPDATE
+    // =====================================
+
+    const version =
+        document.querySelector(".version");
+
+    if (version) {
+
+        version.textContent =
+            "MarketPulse v1.4.1";
+
+    }
+
+});
+/* =========================================
+   /* =========================================
+   MarketPulse v1.4.3
+   Sector Intelligence Pop-up
+   ========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    "use strict";
+
+    const results = document.getElementById(
+        "current-impact-results"
+    );
+
+    if (!results) return;
+
+
+    const directions = {
+
+        positive: ["↑", "Potentially positive"],
+
+        negative: ["↓", "Potentially negative"],
+
+        conditional: ["↔", "Conditional impact"],
+
+        neutral: ["—", "No measured change"]
+
+    };
+
+
+    // =====================================
+    // CREATE THE FLOATING RESEARCH WINDOW
+    // =====================================
+
+    const dialog = document.createElement("dialog");
+
+    dialog.className = "sector-research-dialog";
+
+    dialog.id = "sector-research-dialog";
+
+    dialog.setAttribute(
+        "aria-labelledby",
+        "sector-popup-title"
+    );
+
+    dialog.innerHTML = `
+
+        <div class="sector-popup-header">
+
+            <h2 id="sector-popup-title">
+                Sector Intelligence
+            </h2>
+
+            <button
+                type="button"
+                class="sector-popup-close"
+                aria-label="Close sector analysis">
+                ×
+            </button>
+
+        </div>
+
+        <p class="sector-popup-factor"></p>
+
+        <div class="sector-popup-content"></div>
+
+    `;
+
+    document.body.append(dialog);
+
+
+    const popupContent = dialog.querySelector(
+        ".sector-popup-content"
+    );
+
+    const popupFactor = dialog.querySelector(
+        ".sector-popup-factor"
+    );
+
+    const popupTitle = dialog.querySelector(
+        "#sector-popup-title"
+    );
+
+
+    let activeSector = null;
+    let lastContent = null;
+
+
+    // Close button
+
+    dialog.querySelector(".sector-popup-close")
+        .addEventListener("click", () => {
+
+            dialog.close();
+
+        });
+
+
+    // Close when clicking outside
+
+    dialog.addEventListener("click", event => {
+
+        if (event.target !== dialog) return;
+
+        const bounds =
+            dialog.getBoundingClientRect();
+
+        if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+        ) {
+
+            dialog.close();
+
+        }
+
+    });
+
+
+    dialog.addEventListener("close", () => {
+
+        activeSector = null;
+
+        lastContent = null;
+
+    });
+
+
+    // =====================================
+    // DISPLAY SELECTED SECTOR
+    // =====================================
+
+    function showSector(card, panel, name) {
+
+        const factorHeading =
+            panel.querySelector("h2")?.textContent || "";
+
+        const signature =
+            factorHeading + "|" + card.textContent;
+
+        if (
+            dialog.open &&
+            signature === lastContent
+        ) {
+            return;
+        }
+
+        lastContent = signature;
+
+        popupTitle.textContent = name;
+
+        popupFactor.textContent = factorHeading;
+
+
+        const copy = card.cloneNode(true);
+
+        copy.hidden = false;
+
+        copy.removeAttribute("id");
+
+        copy.querySelectorAll("[id]").forEach(node => {
+
+            node.removeAttribute("id");
+
+        });
+
+        copy.querySelector("h3")?.remove();
+
+
+        const estimate = document.createElement("div");
+
+        estimate.className = "sector-estimate-status";
+
+        estimate.textContent =
+            "Estimated sector return: pending statistical validation.";
+
+        copy.prepend(estimate);
+
+
+        copy.querySelectorAll("details").forEach(details => {
+
+            details.open = true;
+
+        });
+
+
+        const scrollPosition = popupContent.scrollTop;
+
+        popupContent.replaceChildren(copy);
+
+        popupContent.scrollTop = scrollPosition;
+
+
+        if (!dialog.open) {
+
+            dialog.showModal();
+
+        }
+
+    }
+
+
+    // =====================================
+    // BUILD SECTOR BUTTONS
+    // =====================================
+
+    function buildSectorButtons() {
+
+        const panels = results.querySelectorAll(
+            ".impact-factor-panel"
+        );
+
+        panels.forEach(panel => {
+
+            const factorName = panel.querySelector("h2")
+                ?.textContent.trim().replace(
+                    /\s+[+-]?\d+(?:\.\d+)?\s*(?:%|bps|pp)$/,
+                    ""
+                ) || panel.id;
+
+
+            if (panel.querySelector(".sector-impact-grid")) {
+
+                return;
+
+            }
+
+
+            const cards = Array.from(panel.children)
+                .filter(node =>
+                    node.classList.contains("impact-card")
+                );
+
+            if (!cards.length) return;
+
+
+            const grid = document.createElement("div");
+
+            grid.className = "sector-impact-grid";
+
+
+            cards.forEach(card => {
+
+                const name = card.querySelector("h3")
+                    ?.textContent.trim() || "Sector";
+
+
+                const direction = Object.keys(directions)
+                    .find(key =>
+                        card.classList.contains(key)
+                    ) || "neutral";
+
+
+                const wrapper =
+                    document.createElement("div");
+
+                wrapper.className = "sector-disclosure";
+
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+
+               button.className = "sector-impact-button";
+button.dataset.impact = direction;
+                button.dataset.sector = name;
+
+                button.dataset.factor = factorName;
+
+                button.setAttribute(
+                    "aria-haspopup",
+                    "dialog"
+                );
+
+                button.setAttribute(
+                    "aria-controls",
+                    dialog.id
+                );
+
+
+                const arrow =
+                    document.createElement("span");
+
+                arrow.className = "sector-direction-arrow";
+
+                arrow.textContent =
+                    directions[direction][0];
+
+
+                const label =
+                    document.createElement("span");
+
+                label.textContent = name;
+
+
+                button.append(arrow, label);
+
+                button.title = directions[direction][1];
+
+
+                button.setAttribute(
+                    "aria-label",
+                    name + ": " + directions[direction][1]
+                );
+
+
+                button.addEventListener("click", () => {
+
+                    activeSector = {
+
+                        factor: factorName,
+
+                        name: name
+
+                    };
+
+                    showSector(card, panel, name);
+
+                });
+
+
+                wrapper.append(button, card);
+
+                grid.append(wrapper);
+
+
+                // Restore an open popup after data refresh
+
+                if (
+                    dialog.open &&
+                    activeSector?.factor === factorName &&
+                    activeSector?.name === name
+                ) {
+
+                    showSector(card, panel, name);
+
+                }
+
+            });
+
+
+            panel.append(grid);
+
+        });
+
+
+        // Do not leave obsolete information in an open popup
+
+        if (dialog.open && activeSector) {
+
+            const available = Array.from(
+                results.querySelectorAll(".sector-impact-button")
+            ).some(button =>
+
+                button.dataset.factor === activeSector.factor &&
+                button.dataset.sector === activeSector.name
+
+            );
+
+            if (!available) {
+
+                popupContent.textContent =
+                    "Updated analysis is unavailable for this sector.";
+
+                lastContent = null;
+
+            }
+
+        }
+
+    }
+
+
+    // Rebuild following automatic market refresh
+
+    new MutationObserver(buildSectorButtons).observe(
+        results,
+        {
+            childList: true,
+            subtree: true
+        }
+    );
+
+
+    buildSectorButtons();
+
+
+    const version = document.querySelector(".version");
+
+    if (version) {
+
+        version.textContent = "MarketPulse v1.4.3";
+
+    }
+
+});
