@@ -19,3 +19,7 @@ data/*.db-shm
 data/*.db-journal
 data/historical-charts.json
 data/historical-charts.tmp
+# Private securities datasets
+data/imports/
+data/company-database.json
+data/company-database.tmp

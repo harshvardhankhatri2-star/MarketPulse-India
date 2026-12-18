@@ -2009,3 +2009,46 @@ details > p:last-child {
     }
 
 }
+/* MarketPulse v1.4 — Seamless Database Interface */
+
+/* Hide manual database management controls */
+
+#stock-file,
+#industry-file,
+label[for="stock-file"],
+label[for="industry-file"],
+#clear-databases,
+.upload-zone:has(#stock-file),
+.upload-zone:has(#industry-file) {
+    display: none !important;
+}
+
+/* Hide unnecessary storage messages */
+
+#storage-status,
+#industry-status {
+    display: none;
+}
+
+/* Show database status only if data is missing */
+
+#stock-analysis:has(#stock-search:disabled) #storage-status,
+#sector-analysis:has(#industry-select:disabled) #industry-status {
+    display: block;
+}
+
+/* Improve securities count */
+
+#stock-count {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 12px;
+}
+
+/* Improve classification statistics */
+
+#classification-coverage {
+    font-size: 12px;
+    color: var(--muted);
+}

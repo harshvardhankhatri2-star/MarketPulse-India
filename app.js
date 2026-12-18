@@ -1334,5 +1334,80 @@ fetch("economic-factors.json")
 
     });
 
+// MarketPulse v1.4 — Shared Database Loader
+
+async function loadCentralDatabase() {
+
+    // Preserve existing user-imported databases.
+    if (stocks.length && industries.length) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "./data/company-database.json",
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Central database unavailable");
+        }
+
+        const database = await response.json();
+
+        if (
+            database.schema_version !== 1 ||
+            !Array.isArray(database.stocks) ||
+            !Array.isArray(database.industries)
+        ) {
+            throw new Error("Invalid central database format");
+        }
+
+        if (!stocks.length && !$("stock-file").disabled) {
+
+            stocks = database.stocks;
+
+            const saved = save("stocks", stocks);
+
+            $("storage-status").textContent =
+                `${stocks.length} securities loaded automatically.` +
+                (saved ? " Saved locally." : "");
+
+        }
+
+        if (!industries.length && !$("industry-file").disabled) {
+
+            industries = database.industries;
+
+            const saved = save("industries", industries);
+
+            $("industry-status").textContent =
+                `${industries.length} classifications loaded automatically.` +
+                (saved ? " Saved locally." : "");
+
+        }
+
+        refresh();
+
+        console.log(
+            "MarketPulse central database loaded."
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Automatic database loading unavailable:",
+            error.message
+        );
+
+        // Manual CSV imports remain available.
+
+    }
+
+}
+
+loadCentralDatabase();
+
 
 })();
