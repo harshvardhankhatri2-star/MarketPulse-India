@@ -25,3 +25,6 @@ data/company-database.json
 data/company-database.tmp
 data/sensitivities.json
 data/sensitivities.tmp
+data/public-energy.json
+data/public-energy.tmp
+_site/
