@@ -205,6 +205,11 @@
 
         card.append(panel);
 
+        if (card.dataset.publicObservation === "true") {
+            panel.textContent = "Numerical estimate unavailable: public observations are not yet matched to a validated historical model.";
+            return;
+        }
+
         panel.textContent =
             "Loading historical statistical analysis...";
 
@@ -275,7 +280,9 @@
 
             for (const company of database.results || []) {
 
-                if (!symbols.has(company.symbol)) continue;
+                if (!symbols.has(company.symbol) &&
+                    normalize(company.sector) !== normalize(sector)) continue;
+                if (company.validation?.passed !== true) continue;
 
 
                 const model =
@@ -353,7 +360,7 @@
 
                 panel.textContent =
 
-                    "No modelled companies are currently " +
+                    "No companies passing the held-out validation screen are currently " +
 
                     "available for this sector and factor.";
 
@@ -402,7 +409,7 @@
 
                     "p",
 
-                    "Estimated average contribution"
+                    "Estimated average conditional contribution"
 
                 )
 

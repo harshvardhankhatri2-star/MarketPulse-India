@@ -5,7 +5,8 @@ import os
 import json
 import math
 
-from public_macro import fetch_macro_indicators
+from public_macro import fetch_usd_inr, fetch_us_yield, FED_URL, TREASURY_URL
+from public_india import fetch_repo_rate, fetch_inflation, REPO_URL, CPI_URL, SOURCE as BIS_SOURCE
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -202,42 +203,68 @@ def fetch_indicator(config):
 # GENERATE PUBLIC DATA FILE
 # ==========================================
 
-def main():
-
-    if not API_KEY:
-        raise RuntimeError(
-            "EIA_API_KEY environment variable is missing."
-        )
-
-    print("\nMarketPulse Public Data Engine")
-    print("-" * 45)
+def collect_indicators():
+    """Collect sources independently; never substitute made-up values."""
+    sources = {
+        key: (config["name"], config["unit"],
+              "US Energy Information Administration",
+              config["source_url"], 7,
+              lambda config=config: fetch_indicator(config))
+        for key, config in INDICATORS.items()
+    }
+    sources.update({
+        "usd_inr": ("USD/INR", "INR/USD", "Federal Reserve", FED_URL, 10,
+                    fetch_usd_inr),
+        "us_yield": ("US 10-Year Treasury Yield", "%", "US Treasury",
+                     TREASURY_URL + str(datetime.now(timezone.utc).year), 7,
+                     fetch_us_yield),
+        "repo_rate": ("RBI Repo Rate", "%", BIS_SOURCE, REPO_URL, 10, fetch_repo_rate),
+        "inflation": ("Consumer Price Inflation", "% YoY", BIS_SOURCE, CPI_URL, 70, fetch_inflation),
+    })
 
     indicators = {}
+    for key, (name, unit, source, url, max_age, fetch) in sources.items():
+        try:
+            if key in INDICATORS and not API_KEY:
+                raise RuntimeError("EIA API key missing")
+            record = fetch()
+            if not math.isfinite(record["value"]):
+                raise ValueError("Invalid value")
+            record["max_age_days"] = max_age
+            indicators[key] = record
+            print(name, "| Available |", record["observation_date"])
+        except Exception as error:
+            # Do not print request URLs, which may contain credentials.
+            indicators[key] = {
+                "name": name,
+                "unit": unit,
+                "source": source,
+                "source_url": url,
+                "status": "unavailable",
+                "value": None,
+                "observation_date": None,
+                "max_age_days": max_age,
+            }
+            print(name, "| Unavailable |", type(error).__name__)
+    return indicators
 
-    for key, config in INDICATORS.items():
 
-        record = fetch_indicator(config)
-        indicators[key] = record
-
-        print(
-            record["name"],
-            "| Value:", record["value"],
-            "| Date:", record["observation_date"],
-            "| Status: Available"
-        )
-
-    print("\nFetching macroeconomic indicators...")
-
-    indicators.update(fetch_macro_indicators())
+def main():
+    print("\nMarketPulse Public Data Engine")
+    print("-" * 45)
+    indicators = collect_indicators()
+    available = sum(r["status"] == "available" for r in indicators.values())
+    if not available:
+        raise RuntimeError("All public data sources failed; snapshot not replaced.")
 
     output = {
         "updated_at": datetime.now(
             timezone.utc
         ).isoformat(),
 
-        "frequency": "Daily observations",
+        "frequency": "Daily and monthly published observations",
 
-        "provider": "EIA, Federal Reserve, US Treasury",
+        "provider": "EIA, Federal Reserve, US Treasury, BIS",
 
         "indicators": indicators
     }
@@ -261,7 +288,7 @@ def main():
     temporary.replace(OUTPUT)
 
     print("\nPUBLIC DATA COLLECTION COMPLETE")
-    print("Indicators:", len(indicators))
+    print("Available indicators:", available, "/", len(indicators))
     print("Output:", OUTPUT)
 
 

@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const { inspect } = require("../public-quality.js");
+const now = Date.parse("2026-12-20T12:00:00Z");
+const snapshot = "2026-12-20T08:00:00Z";
+const recent = { status: "available", value: 91, observation_date: "2026-12-15" };
+assert.equal(inspect(recent, snapshot, now).usable, true);
+assert.equal(inspect({ ...recent, status: "unavailable" }, snapshot, now).usable, false);
+assert.equal(inspect({ ...recent, value: null }, snapshot, now).usable, false);
+assert.equal(inspect({ ...recent, observation_date: "2026-12-01" }, snapshot, now).label, "Stale data");
+assert.equal(inspect(recent, "2026-12-17T08:00:00Z", now).usable, false);
+assert.equal(inspect({ ...recent, observation_date: "2026-02-30" }, snapshot, now).usable, false);
+assert.equal(inspect({ ...recent, observation_date: "2026-12-11", max_age_days: 10 }, snapshot, now).usable, true);
+console.log("Public data quality checks passed");

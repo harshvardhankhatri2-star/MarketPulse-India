@@ -8,6 +8,7 @@ import math
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from model_validation import evaluate
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -268,6 +269,11 @@ def analyse_company(
 
     predictions = model.predict(X_test)
 
+    # Fit benchmark on the same training rows; no test-set parameter fitting.
+    benchmark = sm.OLS(y_train, X_train[["const", "market"]]).fit()
+    benchmark_predictions = benchmark.predict(X_test[["const", "market"]])
+    validation = evaluate(y_test, predictions, benchmark_predictions)
+
     errors = y_test - predictions
 
     mae = np.mean(np.abs(errors))
@@ -378,6 +384,8 @@ def analyse_company(
             mae
         ),
 
+        "validation": validation,
+
         "sensitivities": sensitivities
 
     }
@@ -487,6 +495,7 @@ def main():
         ).isoformat(),
 
         "model": "Multivariate OLS with HAC uncertainty",
+        "validation_note": "Conditional held-out fit against market-only and zero-return benchmarks; not a trading backtest or price forecast.",
 
         "market_control": "NIFTY 50",
 
@@ -528,6 +537,7 @@ def main():
     print("Companies analysed:", len(results))
 
     print("Companies skipped:", len(skipped))
+    print("Passed held-out screen:", sum(r["validation"]["passed"] for r in results))
 
     print("Output:", OUTPUT)
 

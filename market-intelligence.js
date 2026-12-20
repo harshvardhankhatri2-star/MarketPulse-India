@@ -8,6 +8,16 @@
 
     let marketData = {};
     let factors = {};
+    let publicSnapshot = null;
+    let privateSnapshot = null;
+    const publicMapping = {
+        brent_spot: "crude_oil",
+        natural_gas_spot: "natural_gas",
+        usd_inr: "usd_inr",
+        us_yield: "us_yield",
+        repo_rate: "repo_rate",
+        inflation: "inflation"
+    };
 
     const marketMapping = {
         "NIFTY 50": "NIFTY 50",
@@ -82,7 +92,14 @@ const factorMapping = {
 
                 if (!name) return;
 
-                const record = marketData[name];
+                let record = marketData[name];
+                // USD/INR is the same quote convention; do not substitute spot for futures.
+                if (!available(record) && name === "USD/INR") {
+                    const pub = publicSnapshot?.indicators?.usd_inr;
+                    if (MarketPulseQuality.inspect(pub, publicSnapshot?.updated_at).usable) {
+                        record = { ...pub, price: pub.value, market_date: pub.observation_date };
+                    }
+                }
 
                 if (!available(record)) {
                     price.textContent = "—";
@@ -100,7 +117,7 @@ const factorMapping = {
 
                 description.textContent =
                     signed(record.change_percent) +
-                    " | " + record.market_date;
+                    " | " + record.market_date + (record.source ? " | " + record.source : "");
 
                 description.style.color =
                     movementColor(record.change_percent);
@@ -229,32 +246,47 @@ const factorMapping = {
 
         };
 
-        for (const [marketName, factorKey]
-            of Object.entries(factorMapping)) {
+        const observations = [];
+        const covered = new Set();
 
-            const record = marketData[marketName];
-            const factor = factors[factorKey];
-
-            if (!available(record) || !factor) {
-
-                target.append(
-                    element(
-                        "p",
-                        marketName + ": Analysis unavailable."
-                    )
-                );
-
-                continue;
-
+        // Keep locally configured series separate from public observations.
+        const privateTime = Date.parse(privateSnapshot?.updated_at);
+        const privateRecent = Number.isFinite(privateTime) &&
+            Date.now() - privateTime < 36 * 3600000 &&
+            privateTime <= Date.now() + 300000;
+        if (privateRecent) {
+            for (const [marketName, factorKey] of Object.entries(factorMapping)) {
+                const record = marketData[marketName];
+                if (!available(record) || !factors[factorKey]) continue;
+                const date = Date.parse(record.market_date);
+                if (!Number.isFinite(date) || Date.now() - date > 7 * 86400000 ||
+                    date > Date.now() + 86400000) continue;
+                const change = factors[factorKey].unit === "bps"
+                    ? record.change * 100 : record.change_percent;
+                if (!Number.isFinite(change)) continue;
+                observations.push({ marketName, factorKey, record, change, isPublic: false });
+                covered.add(factorKey);
             }
+        }
 
-           const change = factor.unit === "bps"
-    ? record.change * 100
-    : record.change_percent;
+        for (const [key, factorKey] of Object.entries(publicMapping)) {
+            const record = publicSnapshot?.indicators?.[key];
+            if (covered.has(factorKey) || !factors[factorKey] ||
+                !MarketPulseQuality.inspect(record, publicSnapshot?.updated_at).usable) continue;
+            const change = factors[factorKey].unit === "bps"
+                ? record.change_bps : factors[factorKey].unit === "pp"
+                    ? record.change_pp : record.change_percent;
+            if (!Number.isFinite(change)) continue;
+            observations.push({
+                marketName: record.name, factorKey, record,
+                change, isPublic: true
+            });
+        }
 
-const changeLabel =
-    `${change > 0 ? "+" : ""}${change.toFixed(2)} ` +
-    factor.unit;
+
+        for (const { marketName, factorKey, record, change, isPublic } of observations) {
+            const factor = factors[factorKey];
+            const changeLabel = `${change > 0 ? "+" : ""}${change.toFixed(2)} ${factor.unit}`;
 
             const heading = element(
                 "h2",
@@ -269,7 +301,9 @@ const changeLabel =
             target.append(
                 element(
                     "p",
-                    "Observation date: " + record.market_date
+                    (record.observation_period ? "Reference month: " + record.observation_period :
+                    "Observation date: " + (record.observation_date || record.market_date)) +
+                    (isPublic ? " | " + record.source + " | Qualitative analysis" : "")
                 )
             );
 
@@ -284,6 +318,7 @@ const changeLabel =
 
                 card.className =
                     "impact-card " + result;
+                if (isPublic) card.dataset.publicObservation = "true";
 
                 const title = element("h3", sector.name);
 
@@ -353,6 +388,10 @@ const changeLabel =
 
                 }
 
+                if (Array.isArray(sector.companies) && sector.companies.length) {
+                    card.append(element("p", "Company examples (not ranked): " + sector.companies.join(", ")));
+                }
+
                 card.append(
                     element(
                         "p",
@@ -365,6 +404,22 @@ const changeLabel =
 
             }
 
+        }
+
+        const shown = new Set(observations.map(item => item.factorKey));
+        for (const [key, factorKey] of Object.entries(publicMapping)) {
+            if (shown.has(factorKey)) continue;
+            const record = publicSnapshot?.indicators?.[key];
+            const factor = factors[factorKey];
+            if (!factor) continue;
+            const state = MarketPulseQuality.inspect(record, publicSnapshot?.updated_at);
+            target.append(
+                element("h2", record?.name || factor.name),
+                element("p", state.usable
+                    ? "Change unavailable. No impact calculated."
+                    : state.label + ". No impact calculated." +
+                      (record?.observation_date ? " Last observation: " + record.observation_date : ""))
+            );
         }
 
     }
@@ -427,79 +482,52 @@ const changeLabel =
 
     // 6. Load genuine financial data
 
-    async function initialize() {
-
-        const status = $("market-data-status");
-
+    async function readOptional(path) {
         try {
+            const response = await fetch(path, { cache: "no-store" });
+            return response.ok ? await response.json() : null;
+        } catch {
+            return null;
+        }
+    }
 
-            const [marketResponse, factorResponse] =
-                await Promise.all([
-
-                    fetch(
-                        "./data/market-data.json",
-                        { cache: "no-store" }
-                    ),
-
-                    fetch("./economic-factors.json")
-
-                ]);
-
-            if (!marketResponse.ok || !factorResponse.ok) {
-
-                throw new Error(
-                    "Required data file unavailable."
-                );
-
-            }
-
-            const snapshot = await marketResponse.json();
-
-            factors = await factorResponse.json();
-
-            marketData = snapshot.markets || {};
-
+    let initializing = false;
+    async function initialize() {
+        const status = $("market-data-status");
+        if (initializing || !status) return;
+        initializing = true;
+        try {
+            const [local, published, editorialFactors] = await Promise.all([
+                readOptional("./data/market-data.json"),
+                readOptional("./data/public-energy.json"),
+                readOptional("./economic-factors.json")
+            ]);
+            privateSnapshot = local;
+            publicSnapshot = published;
+            marketData = local?.markets || {};
+            factors = editorialFactors || {};
             updateDashboard();
-
             renderAnalyzer();
 
-            const updated = new Date(snapshot.updated_at);
-
-            status.textContent =
-                "Source: " + snapshot.source +
-                " | Retrieved: " +
-                updated.toLocaleString("en-IN");
-
-            status.style.color = "#34d399";
-
-            const age = Date.now() - updated.getTime();
-
-            if (age > 24 * 60 * 60 * 1000) {
-
-                status.textContent +=
-                    " | Warning: Snapshot is over 24 hours old.";
-
-                status.style.color = "#fbbf24";
-
-            }
-
+            const entries = Object.values(published?.indicators || {});
+            const recent = entries.filter(record =>
+                MarketPulseQuality.inspect(record, published?.updated_at).usable
+            ).length;
+            status.textContent = published
+                ? `Public data: ${recent}/${entries.length} recent observations. `
+                  + "Source dates shown with each factor. "
+                  + (local ? "Local snapshot also detected." : "Stock/index quotes and statistical estimates require separate data.")
+                : local ? "Local observations only; public snapshot unavailable."
+                : "No financial snapshot available.";
+            if (!editorialFactors) status.textContent += " Economic relationship data unavailable.";
+            status.style.color = recent ? "var(--muted)" : "var(--negative)";
         } catch (error) {
-
-            status.textContent =
-                "Market data unavailable: " + error.message +
-                " Run the Python engine locally first.";
-
-            status.style.color = "#f87171";
-
-            marketData = {};
-            updateDashboard();
-
-            $("current-impact-results").replaceChildren();
-
+            status.textContent = "Unable to render economic analysis.";
+            status.style.color = "var(--negative)";
             console.error(error);
-
+        } finally {
+            initializing = false;
         }
-
     }
 
    createAnalyzer();
@@ -517,7 +545,7 @@ setInterval(() => {
 
     }
 
-}, 30 * 1000);
+}, 60 * 1000);
 
 
 // Refresh immediately when returning to the website.

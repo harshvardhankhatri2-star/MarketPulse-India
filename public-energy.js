@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         <div class="card" id="public-energy-display">
 
-            <p id="energy-name">Loading energy data...</p>
+            <p id="energy-name">Loading economic data...</p>
 
             <h3 id="energy-value">—</h3>
 
@@ -38,7 +38,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const $ = id => document.getElementById(id);
 
-    try {
+    let selectedName = null;
+    let refreshing = false;
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      try {
 
         const response = await fetch(
             "./data/public-energy.json",
@@ -46,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
 
         if (!response.ok) {
-            throw new Error("Public energy data unavailable.");
+            throw new Error("Public economic data unavailable.");
         }
 
         const database = await response.json();
@@ -59,21 +64,31 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("No available indicators.");
         }
 
+        if (!indicators.some(record => record.name === selectedName)) {
+            selectedName = indicators[0].name;
+        }
+        $("public-energy-tabs").replaceChildren();
+
         function render(record) {
 
             $("energy-name").textContent = record.name;
             $("energy-name").style.fontWeight = "800";
 
             $("energy-value").textContent =
-                record.value.toLocaleString("en-IN", {
-                    maximumFractionDigits: 2
-                }) + " " + record.unit;
+                Number.isFinite(record.value)
+                    ? record.value.toLocaleString("en-IN", {
+                        maximumFractionDigits: 2
+                    }) + " " + record.unit
+                    : "—";
 
-            const change = record.change_percent;
+            const quality = MarketPulseQuality.inspect(record, database.updated_at);
+            const isYield = Number.isFinite(record.change_bps);
+            const isInflation = Number.isFinite(record.change_pp);
+            const change = isYield ? record.change_bps : isInflation ? record.change_pp : record.change_percent;
 
             $("energy-change").textContent =
                 Number.isFinite(change)
-                    ? `${change > 0 ? "+" : ""}${change.toFixed(2)}%`
+                    ? `${change > 0 ? "+" : ""}${change.toFixed(2)}${isYield ? " bps" : isInflation ? " pp" : "%"}`
                     : "Change unavailable";
 
             $("energy-change").style.color =
@@ -84,53 +99,46 @@ document.addEventListener("DOMContentLoaded", async () => {
                         : "var(--muted)";
 
             $("energy-date").textContent =
-                "Observation date: " + record.observation_date;
+                record.observation_period ? "Reference month: " + record.observation_period :
+                    "Observation date: " + (record.observation_date || "Unavailable");
 
             const source = document.createElement("a");
 
             source.href = record.source_url;
-       source.textContent = `Source: ${record.source}`;
+            source.textContent = `Source: ${record.source}`;
             source.target = "_blank";
             source.rel = "noopener noreferrer";
             source.style.color = "var(--accent)";
 
             $("energy-source").replaceChildren(source);
 
-            const age = Date.now() -
-                new Date(record.observation_date).getTime();
-
             $("energy-status").textContent =
-                "Published daily observations. Not real-time. " +
-                "Retrieved: " +
-                new Date(database.updated_at)
-                    .toLocaleString("en-IN") +
-
-                (age > 7 * 86400000
-                    ? " | Observation is over seven days old."
-                    : "");
-                    if (Number.isFinite(record.change_bps)) {
-    const bps = record.change_bps;
-
-    document.getElementById("energy-change").textContent =
-        `${bps > 0 ? "+" : ""}${bps.toFixed(2)} bps`;
-}
+                quality.label + " | " + (record.frequency || "Published observations") + ", not real-time. " +
+                (record.note ? record.note + " " : "") +
+                "Snapshot: " + new Date(database.updated_at)
+                    .toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) +
+                " IST" +
+                (Number.isFinite(quality.ageDays)
+                    ? " | Observation age: " + quality.ageDays + " day(s)." : "");
+            $("energy-status").style.color = quality.usable
+                ? "var(--muted)" : "var(--negative)";
 
         }
 
-        indicators.forEach((record, index) => {
+        indicators.forEach(record => {
 
             const button = document.createElement("button");
 
             button.type = "button";
 
             button.className = "indicator-tab" +
-                (index === 0 ? " selected" : "");
+                (record.name === selectedName ? " selected" : "");
 
             button.textContent = record.name;
 
             button.setAttribute(
                 "aria-pressed",
-                String(index === 0)
+                String(record.name === selectedName)
             );
 
             button.addEventListener("click", () => {
@@ -151,6 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                     });
 
+                selectedName = record.name;
                 render(record);
 
             });
@@ -159,15 +168,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         });
 
-        render(indicators[0]);
+        render(indicators.find(record => record.name === selectedName));
 
     } catch (error) {
 
         $("energy-name").textContent = error.message;
+        $("energy-value").textContent = "—";
+        $("energy-change").textContent = "";
+        $("energy-date").textContent = "";
+        $("energy-source").replaceChildren();
+        $("public-energy-tabs").replaceChildren();
 
         $("energy-status").textContent =
             "The public data pipeline has not supplied a snapshot.";
 
+      } finally {
+        refreshing = false;
+      }
     }
-
+    await refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) refresh();
+    });
 });

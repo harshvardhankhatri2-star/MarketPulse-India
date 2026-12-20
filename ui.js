@@ -1054,6 +1054,8 @@
     const shortNames = {
 
         "Brent Crude Oil Futures": "Crude Oil",
+        "Brent Crude Oil Spot": "Crude Oil (Spot)",
+        "Henry Hub Natural Gas Spot": "Natural Gas (Spot)",
 
         "USD/INR": "USD/INR",
 
@@ -2145,7 +2147,7 @@ button.dataset.impact = direction;
 
     if (version) {
 
-        version.textContent = "MarketPulse v1.4.3";
+        version.textContent = "MarketPulse v2.1";
 
     }
 
