@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     panel.style.marginTop = "20px";
 
     panel.innerHTML = `
-        <h2>Public Energy Indicators</h2>
+        <h2>Public Economic Indicators</h2>
 
         <div class="indicator-tabs"
              id="public-energy-tabs"></div>
@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const source = document.createElement("a");
 
             source.href = record.source_url;
-            source.textContent = "Source: US EIA";
+       source.textContent = `Source: ${record.source}`;
             source.target = "_blank";
             source.rel = "noopener noreferrer";
             source.style.color = "var(--accent)";
@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 new Date(record.observation_date).getTime();
 
             $("energy-status").textContent =
-                "Delayed daily spot-price observations. " +
+                "Published daily observations. Not real-time. " +
                 "Retrieved: " +
                 new Date(database.updated_at)
                     .toLocaleString("en-IN") +
@@ -108,6 +108,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 (age > 7 * 86400000
                     ? " | Observation is over seven days old."
                     : "");
+                    if (Number.isFinite(record.change_bps)) {
+    const bps = record.change_bps;
+
+    document.getElementById("energy-change").textContent =
+        `${bps > 0 ? "+" : ""}${bps.toFixed(2)} bps`;
+}
 
         }
 

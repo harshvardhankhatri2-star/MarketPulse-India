@@ -5,6 +5,7 @@ import os
 import json
 import math
 
+from public_macro import fetch_macro_indicators
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -204,91 +205,65 @@ def fetch_indicator(config):
 def main():
 
     if not API_KEY:
-
         raise RuntimeError(
             "EIA_API_KEY environment variable is missing."
         )
 
-
     print("\nMarketPulse Public Data Engine")
-
     print("-" * 45)
 
-
     indicators = {}
-
 
     for key, config in INDICATORS.items():
 
         record = fetch_indicator(config)
-
         indicators[key] = record
 
-
         print(
-
             record["name"],
-
             "| Value:", record["value"],
-
             "| Date:", record["observation_date"],
-
             "| Status: Available"
-
         )
 
+    print("\nFetching macroeconomic indicators...")
+
+    indicators.update(fetch_macro_indicators())
 
     output = {
-
         "updated_at": datetime.now(
             timezone.utc
         ).isoformat(),
 
         "frequency": "Daily observations",
 
-        "provider": "EIA",
+        "provider": "EIA, Federal Reserve, US Treasury",
 
         "indicators": indicators
-
     }
-
 
     OUTPUT.parent.mkdir(
         parents=True,
         exist_ok=True
     )
 
-
     temporary = OUTPUT.with_suffix(".tmp")
 
-
     temporary.write_text(
-
         json.dumps(
-
             output,
-
             indent=2,
-
             allow_nan=False
-
         ),
-
         encoding="utf-8"
-
     )
-
 
     temporary.replace(OUTPUT)
 
-
     print("\nPUBLIC DATA COLLECTION COMPLETE")
-
     print("Indicators:", len(indicators))
-
     print("Output:", OUTPUT)
 
 
 if __name__ == "__main__":
-
     main()
