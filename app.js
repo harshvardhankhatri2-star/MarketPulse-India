@@ -1317,6 +1317,13 @@ fetch("economic-factors.json")
     .then(data => {
 
         factors = data;
+        const selector = $("factor-select");
+        selector.replaceChildren(...Object.entries(data).map(([key, factor]) => {
+            const option = document.createElement("option");
+            option.value = key;
+            option.textContent = factor.name;
+            return option;
+        }));
 
         units();
 
@@ -1338,6 +1345,8 @@ fetch("economic-factors.json")
 // MarketPulse v1.4 — Shared Database Loader
 
 async function loadCentralDatabase() {
+
+    if (globalThis.MarketPulsePublic) return;
 
     // Preserve existing user-imported databases.
     if (stocks.length && industries.length) {

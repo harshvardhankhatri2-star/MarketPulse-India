@@ -147,7 +147,11 @@
             const local = node("section");
             local.className = "card lab-models";
             results.append(local);
-            local.append(node("h3", "Local company estimates"));
+            local.append(node("h3", "Company estimates"));
+            if (root.MarketPulsePublic) {
+                local.append(node("p", "Numerical models are available in the local research workspace. This public release provides qualitative sector directions."));
+                return;
+            }
             if (shocks.some(s => !["crude_oil","usd_inr","gold","natural_gas","us_yield"].includes(s.key))) {
                 local.append(node("p", "At least one input has no historical model. Only sector directions are available."));
                 return;

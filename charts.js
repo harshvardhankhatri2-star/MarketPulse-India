@@ -3,6 +3,7 @@
 (() => {
 
     "use strict";
+    if (globalThis.MarketPulsePublic) return;
 
     let assets = [];
     let chart = null;
