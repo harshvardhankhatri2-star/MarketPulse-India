@@ -1321,6 +1321,7 @@ fetch("economic-factors.json")
         units();
 
         $("analyse-button").disabled = false;
+        if (window.ScenarioLab) window.ScenarioLab.mount(data);
 
     })
 

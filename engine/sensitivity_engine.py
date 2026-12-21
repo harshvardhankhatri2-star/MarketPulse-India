@@ -8,7 +8,7 @@ import math
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-from model_validation import evaluate
+from model_validation import evaluate, walk_forward
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -274,6 +274,17 @@ def analyse_company(
     benchmark_predictions = benchmark.predict(X_test[["const", "market"]])
     validation = evaluate(y_test, predictions, benchmark_predictions)
 
+    if list(X.columns[:2]) != ["const", "market"]:
+        raise ValueError("Unexpected benchmark columns")
+    rolling = walk_forward(X, y, split)
+    for block in rolling["folds"]:
+        start = block["train_count"]
+        block["start_date"] = str(dataset.index[start].date())
+        block["end_date"] = str(dataset.index[start + block["test_count"] - 1].date())
+    # Preserve the original validation decision and require both checks.
+    validation["fixed_split_passed"] = validation["passed"]
+    validation["passed"] = validation["passed"] and rolling["passed"]
+
     errors = y_test - predictions
 
     mae = np.mean(np.abs(errors))
@@ -385,6 +396,12 @@ def analyse_company(
         ),
 
         "validation": validation,
+        "walk_forward": rolling,
+        "factor_covariance": {
+            key: {other: float(model.cov_params().loc[key, other])
+                  for other in available}
+            for key in available
+        },
 
         "sensitivities": sensitivities
 

@@ -2147,7 +2147,7 @@ button.dataset.impact = direction;
 
     if (version) {
 
-        version.textContent = "MarketPulse v2.1";
+        version.textContent = "MarketPulse v2.5";
 
     }
 

@@ -7,10 +7,12 @@
     <title>MarketPulse India</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="metallic.css?v=1">
-    <script src="./app.js?v=0.7.1" defer></script>
+    <link rel="stylesheet" href="scenario-lab.css?v=2.5">
+    <script src="scenario-lab.js?v=2.5" defer></script>
+    <script src="./app.js?v=2.5" defer></script>
     <script src="public-quality.js?v=2.0" defer></script>
     <script src="market-intelligence.js?v=2.1" defer></script>
-    <script src="ui.js?v=2.1" defer></script>
+    <script src="ui.js?v=2.5" defer></script>
 <script src="sensitivity-ui.js?v=2.1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
 
@@ -123,6 +125,26 @@
         </section>
         
 <section id="simulator" hidden>
+    <div class="indicator-tabs" id="scenario-modes" hidden>
+        <button type="button" class="indicator-tab selected" aria-pressed="true">Multi-factor</button>
+        <button type="button" class="indicator-tab" aria-pressed="false">Single factor</button>
+    </div>
+    <section id="combined-lab" hidden>
+        <form class="card" id="combined-form">
+            <h2>Combine economic changes</h2>
+            <p>Enter two or more changes. Leave other fields blank. A rise in USD/INR means a weaker rupee.</p>
+            <div id="combined-fields"></div>
+            <p>bps = basis points · pp = percentage points</p>
+            <div class="lab-actions">
+                <button type="submit" class="indicator-tab selected">Analyse sectors</button>
+                <button type="button" class="indicator-tab" id="lab-example">Try a sample</button>
+                <button type="reset" class="indicator-tab">Clear</button>
+            </div>
+        </form>
+        <p id="combined-status" role="status"></p>
+        <div id="combined-results"></div>
+    </section>
+    <div id="single-lab">
 
     <div class="card simulator-card">
 
@@ -180,6 +202,7 @@
 
     <div id="simulation-results">
         Select an economic factor to begin.
+    </div>
     </div>
 
 </section>
