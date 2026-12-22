@@ -19,6 +19,15 @@
         inflation: "inflation"
     };
 
+    const publicNames = {
+        brent_spot: "Brent Crude Oil Spot",
+        natural_gas_spot: "Henry Hub Natural Gas Spot",
+        usd_inr: "USD/INR",
+        us_yield: "US 10-Year Treasury Yield",
+        repo_rate: "RBI Repo Rate",
+        inflation: "Consumer Price Inflation"
+    };
+
     const marketMapping = {
         "NIFTY 50": "NIFTY 50",
         "SENSEX": "SENSEX",
@@ -270,49 +279,55 @@ const factorMapping = {
         }
 
         for (const [key, factorKey] of Object.entries(publicMapping)) {
+            if (covered.has(factorKey)) continue;
             const record = publicSnapshot?.indicators?.[key];
-            if (covered.has(factorKey) || !factors[factorKey] ||
-                !MarketPulseQuality.inspect(record, publicSnapshot?.updated_at).usable) continue;
-            const change = factors[factorKey].unit === "bps"
-                ? record.change_bps : factors[factorKey].unit === "pp"
-                    ? record.change_pp : record.change_percent;
-            if (!Number.isFinite(change)) continue;
+            const state = MarketPulseQuality.inspect(record, publicSnapshot?.updated_at);
+            const unit = factors[factorKey]?.unit;
+            const value = unit === "bps" ? record?.change_bps
+                : unit === "pp" ? record?.change_pp : record?.change_percent;
+            const change = state.usable && unit && Number.isFinite(value) ? value : null;
             observations.push({
-                marketName: record.name, factorKey, record,
-                change, isPublic: true
+                marketName: publicNames[key], factorKey, record: record || {},
+                change, isPublic: true, state
             });
         }
 
+        // Keep navigation stable even when providers fail or observations expire.
+        const order = Object.values(publicMapping);
+        observations.sort((a, b) => {
+            const rank = key => order.includes(key) ? order.indexOf(key) : order.length;
+            return rank(a.factorKey) - rank(b.factorKey);
+        });
 
-        for (const { marketName, factorKey, record, change, isPublic } of observations) {
+        for (const { marketName, factorKey, record, change, isPublic, state } of observations) {
             const factor = factors[factorKey];
-            const changeLabel = `${change > 0 ? "+" : ""}${change.toFixed(2)} ${factor.unit}`;
-
-            const heading = element(
-                "h2",
-               marketName + " " + changeLabel
-            );
-
-            heading.style.color = movementColor(change);
+            const current = Number.isFinite(change);
+            const changeLabel = current ? " " + (change > 0 ? "+" : "") + change.toFixed(2) + " " + factor.unit : "";
+            const heading = element("h2", marketName + changeLabel);
+            heading.style.color = current ? movementColor(change) : "var(--muted)";
             heading.style.marginTop = "25px";
-
             target.append(heading);
 
-            target.append(
-                element(
-                    "p",
+            if (!current) {
+                target.append(element("p",
+                    (state?.usable ? "Change unavailable" : state?.label || "Unavailable") +
+                    ". No current impact calculated." +
+                    (record.observation_date ? " Last observation: " + record.observation_date + "." : "") +
+                    " Sector cards below describe hypothetical increases only."));
+            } else {
+                target.append(element("p",
                     (record.observation_period ? "Reference month: " + record.observation_period :
                     "Observation date: " + (record.observation_date || record.market_date)) +
-                    (isPublic ? " | " + record.source + " | Qualitative analysis" : "")
-                )
-            );
+                    (isPublic ? " | " + record.source + " | Qualitative analysis" : "")));
+            }
+            if (!factor) {
+                target.append(element("p", "Economic relationships unavailable."));
+                continue;
+            }
 
             for (const sector of factor.sectors) {
 
-                const result = impact(
-                    sector.direction,
-                    change
-                );
+                const result = current ? impact(sector.direction, change) : "neutral";
 
                 const card = element("article", "");
 
@@ -324,12 +339,13 @@ const factorMapping = {
 
                 const status = element(
                     "strong",
-                    labels[result]
+                    current ? labels[result] : "Hypothetical increase only — no current impact"
                 );
 
                 status.className = "impact-" + result;
 
-                let explanation = sector.reason;
+                let explanation = current ? sector.reason :
+                    "If the factor increases: " + sector.reason;
 
                 if (change < 0) {
 
@@ -356,7 +372,7 @@ const factorMapping = {
                 const companies =
                     relatedCompanies(sector.name);
 
-                if (companies.length && change !== 0) {
+                if (companies.length && current && change !== 0) {
 
                     const details = element("details", "");
 
@@ -406,21 +422,6 @@ const factorMapping = {
 
         }
 
-        const shown = new Set(observations.map(item => item.factorKey));
-        for (const [key, factorKey] of Object.entries(publicMapping)) {
-            if (shown.has(factorKey)) continue;
-            const record = publicSnapshot?.indicators?.[key];
-            const factor = factors[factorKey];
-            if (!factor) continue;
-            const state = MarketPulseQuality.inspect(record, publicSnapshot?.updated_at);
-            target.append(
-                element("h2", record?.name || factor.name),
-                element("p", state.usable
-                    ? "Change unavailable. No impact calculated."
-                    : state.label + ". No impact calculated." +
-                      (record?.observation_date ? " Last observation: " + record.observation_date : ""))
-            );
-        }
 
     }
 
@@ -469,10 +470,8 @@ const factorMapping = {
 
         button.className = "secondary-button";
 
-        button.addEventListener(
-            "click",
-            initialize
-        );
+        button.addEventListener("click", () => MarketPulseRefresh.refresh());
+        button.id = "impact-refresh";
 
         section.append(status, button, results);
 
@@ -491,21 +490,21 @@ const factorMapping = {
         }
     }
 
-    let initializing = false;
-    async function initialize() {
+    let generation = 0;
+    async function initialize(published) {
         const status = $("market-data-status");
-        if (initializing || !status) return;
-        initializing = true;
+        if (!status) return;
+        const request = ++generation;
         try {
-            const [local, published, editorialFactors] = await Promise.all([
-                readOptional("./data/market-data.json"),
-                readOptional("./data/public-energy.json"),
+            const [local, editorialFactors] = await Promise.all([
+                globalThis.MarketPulsePublic ? Promise.resolve(null) : readOptional("./data/market-data.json"),
                 readOptional("./economic-factors.json")
             ]);
+            if (request !== generation) return;
             privateSnapshot = local;
             publicSnapshot = published;
             marketData = local?.markets || {};
-            factors = editorialFactors || {};
+            factors = editorialFactors || factors;
             updateDashboard();
             renderAnalyzer();
 
@@ -519,48 +518,24 @@ const factorMapping = {
                   + (local ? "Local snapshot also detected." : "Stock/index quotes and statistical estimates require separate data.")
                 : local ? "Local observations only; public snapshot unavailable."
                 : "No financial snapshot available.";
-            if (!editorialFactors) status.textContent += " Economic relationship data unavailable.";
+            if (!editorialFactors) status.textContent += Object.keys(factors).length
+                ? " Using last downloaded economic relationships." : " Economic relationship data unavailable.";
             status.style.color = recent ? "var(--muted)" : "var(--negative)";
         } catch (error) {
+            if (request !== generation) return;
             status.textContent = "Unable to render economic analysis.";
             status.style.color = "var(--negative)";
             console.error(error);
-        } finally {
-            initializing = false;
         }
     }
 
-   createAnalyzer();
-
-initialize();
-
-// Automatically reload the latest market snapshot
-// every 60 seconds.
-
-setInterval(() => {
-
-    if (!document.hidden) {
-
-        initialize();
-
-    }
-
-}, 60 * 1000);
-
-
-// Refresh immediately when returning to the website.
-
-document.addEventListener(
-    "visibilitychange",
-    () => {
-
-        if (!document.hidden) {
-
-            initialize();
-
+    createAnalyzer();
+    MarketPulseRefresh.subscribe(state => {
+        const button = $("impact-refresh");
+        if (button) {
+            button.disabled = state.busy;
+            button.textContent = state.busy ? "Checking…" : "Refresh Analysis";
         }
-
-    }
-);
-
+        if (!state.busy && state.checkedAt) initialize(state.snapshot);
+    });
 })();

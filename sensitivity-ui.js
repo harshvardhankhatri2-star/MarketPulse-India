@@ -205,7 +205,7 @@
 
         card.append(panel);
 
-        if (card.dataset.publicObservation === "true") {
+        if (globalThis.MarketPulsePublic || card.dataset.publicObservation === "true") {
             panel.textContent = "Numerical estimate unavailable: public observations are not yet matched to a validated historical model.";
             return;
         }

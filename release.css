@@ -1,0 +1,51 @@
+/* Preserve the existing metallic palette while simplifying public navigation. */
+html[data-public-mode="true"] .bento-market,
+html[data-public-mode="true"] .bento-economics,
+html[data-public-mode="true"] .bento-sectors { display:none !important; }
+html[data-public-mode="true"] .bento-dashboard { grid-template-columns:minmax(0,1fr); }
+.release-methods { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:16px; margin:18px 0 }
+.release-methods p { color:var(--muted); line-height:1.6 }
+.release-methods h3 { font-size:1rem; margin-bottom:10px }
+.release-table { overflow-x:auto; max-width:100%; margin:18px 0 }
+.release-table table { min-width:690px }
+.release-table td { white-space:normal; vertical-align:top; font-size:13px; line-height:1.5 }
+.release-table a { color:var(--text); text-decoration:underline; text-underline-offset:3px }
+.release-table strong { font-weight:700 }
+#public-methodology { min-width:0 }
+#public-methodology > h2:not(:first-child) { margin-top:30px }
+#public-coverage-note { margin:12px 0; color:var(--muted); line-height:1.5 }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+@media(max-width:768px){
+    .main-content, .sidebar, .bento-panel, .card { box-sizing:border-box; min-width:0; max-width:100% }
+    #scenario-modes, #public-energy-tabs { max-width:100%; overflow-x:auto }
+    .lab-sector { min-width:0; overflow-wrap:anywhere }
+    #public-methodology { padding:16px }
+}
+
+/* Keep every impact factor visible without horizontal scrolling. */
+#current-impact-results .impact-tabs {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));
+    max-width:100%;
+    box-sizing:border-box;
+    overflow:visible;
+    scroll-snap-type:none;
+}
+#current-impact-results .impact-tabs .indicator-tab {
+    min-width:0;
+    padding:12px 8px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+}
+
+.refresh-toolbar {
+    display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+    margin:0 0 20px; padding:12px 16px;
+    border:1px solid var(--border); border-radius:14px;
+    background:var(--background);
+}
+.refresh-toolbar button { flex:0 0 auto; }
+.refresh-toolbar p { margin:0; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+.refresh-toolbar p[data-error="true"] { color:var(--negative); }
+.refresh-toolbar button:disabled, #impact-refresh:disabled { opacity:.6; cursor:wait; }

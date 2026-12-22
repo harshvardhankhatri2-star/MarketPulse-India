@@ -8,17 +8,21 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="metallic.css?v=1">
     <link rel="stylesheet" href="scenario-lab.css?v=2.5">
-    <script src="scenario-lab.js?v=2.5" defer></script>
-    <script src="./app.js?v=2.5" defer></script>
+    <link rel="stylesheet" href="release.css?v=3.1">
+    <script src="public-mode.js?v=3.0" defer></script>
+    <script src="scenario-lab.js?v=3.0" defer></script>
+    <script src="./app.js?v=3.0" defer></script>
     <script src="public-quality.js?v=2.0" defer></script>
-    <script src="market-intelligence.js?v=2.1" defer></script>
-    <script src="ui.js?v=2.5" defer></script>
-<script src="sensitivity-ui.js?v=2.1" defer></script>
+    <script src="public-refresh.js?v=3.1" defer></script>
+    <script src="market-intelligence.js?v=3.1" defer></script>
+    <script src="ui.js?v=3.1" defer></script>
+<script src="sensitivity-ui.js?v=3.1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
 
-<script src="charts.js?v=1.2.3" defer></script>
-<script src="heatmap.js?v=1.6" defer></script>
-<script src="public-energy.js?v=2.1" defer></script>
+<script src="public-research.js?v=3.1" defer></script>
+<script src="charts.js?v=3.0" defer></script>
+<script src="heatmap.js?v=3.0" defer></script>
+<script src="public-energy.js?v=3.1" defer></script>
 </head>
 <body>
 
@@ -35,7 +39,7 @@
             <button class="nav-link" data-page="Portfolio">Portfolio</button>
         </nav>
 
-        <div class="version">MarketPulse v1.0</div>
+        <div class="version">MarketPulse v3.1</div>
     </aside>
 
     <main class="main-content">
@@ -45,8 +49,12 @@
                 <h1 id="page-title">Market Overview</h1>
                 <p>Understand what moves the Indian stock market.</p>
             </div>
-            <span class="status">Development Mode</span>
+            <span class="status">Research Edition</span>
         </header>
+        <div class="refresh-toolbar">
+            <button type="button" class="secondary-button" id="global-refresh">Refresh data</button>
+            <p id="global-refresh-status" role="status" aria-live="polite">Waiting for published observations.</p>
+        </div>
 
         <div id="dashboard">
 

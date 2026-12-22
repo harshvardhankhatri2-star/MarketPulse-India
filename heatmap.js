@@ -6,6 +6,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
     "use strict";
+    if (globalThis.MarketPulsePublic) return;
 
 
     const research = document.getElementById(
@@ -160,6 +161,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         for (const company of database.results) {
 
+            if (company.validation?.passed !== true) continue;
             const name = mode === "sector"
 
                 ? company.sector
@@ -206,6 +208,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         for (const company of companies) {
 
+            if (company.validation?.passed !== true) continue;
             const sensitivity =
                 company.sensitivities?.[factor];
 
@@ -748,7 +751,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         $("heatmap-status").textContent =
 
-            `${database.results.length} modelled companies · ` +
+            `${database.results.filter(c => c.validation?.passed === true).length} validated companies · ` +
 
             `${factors.length} economic factors · ` +
 

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: "17 2,14 * * *"
+    - cron: "17 */4 * * *"
 
   push:
     branches:
@@ -48,22 +48,17 @@ jobs:
 
         run: python engine/public_data.py
 
-      - name: Prepare public website
-
+      - name: Check public release
         run: |
-          mkdir -p _site/data
+          python -m unittest discover -s tests -p 'test_public*.py'
+          node tests/test_public_refresh.js
+          node tests/test_public_quality.js
+          node tests/test_public_impact.js
+          node tests/test_public_coverage.js
+          node tests/test_scenario_lab.js
 
-          cp index.html _site/
-          cp style.css metallic.css _site/
-          cp app.js ui.js charts.js scenario-lab.js scenario-lab.css _site/
-          cp market-intelligence.js _site/
-          cp sensitivity-ui.js heatmap.js _site/
-          cp public-energy.js public-quality.js _site/
-          cp economic-factors.json _site/
-
-          cp data/public-energy.json _site/data/
-
-          touch _site/.nojekyll
+      - name: Prepare public website
+        run: python engine/build_public.py
 
       - name: Upload website
 

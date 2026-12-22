@@ -1054,8 +1054,8 @@
     const shortNames = {
 
         "Brent Crude Oil Futures": "Crude Oil",
-        "Brent Crude Oil Spot": "Crude Oil (Spot)",
-        "Henry Hub Natural Gas Spot": "Natural Gas (Spot)",
+        "Brent Crude Oil Spot": "Crude Oil",
+        "Henry Hub Natural Gas Spot": "Natural Gas",
 
         "USD/INR": "USD/INR",
 
@@ -1396,7 +1396,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================
 
     const chartPanel = $("historical-chart")
-        ?.closest("section");
+        ?.closest("section") || $("public-methodology");
+    const researchTitle = globalThis.MarketPulsePublic ? "Data & Methodology" : "Historical Research";
 
     const main = document.querySelector(
         ".main-content"
@@ -1421,15 +1422,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         historyButton.className = "nav-link";
 
-        historyButton.dataset.page =
-            "Historical Research";
+        historyButton.dataset.page = researchTitle;
 
-        historyButton.title =
-            "Historical Research";
+        historyButton.title = researchTitle;
 
         historyButton.setAttribute(
             "aria-label",
-            "Historical Research"
+            researchTitle
         );
 
         historyButton.innerHTML = `
@@ -1437,7 +1436,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   aria-hidden="true">↗</span>
 
             <span class="nav-label">
-                Historical Research
+                ${researchTitle}
             </span>
         `;
 
@@ -1508,14 +1507,14 @@ document.addEventListener("DOMContentLoaded", () => {
             chartPanel.hidden = false;
 
             $("page-title").textContent =
-                "Historical Research";
+                researchTitle;
 
 
             // Allow Chart.js to resize after becoming visible
 
             requestAnimationFrame(() => {
 
-                if (typeof Chart !== "undefined") {
+                if (typeof Chart !== "undefined" && $("historical-chart")) {
 
                     Chart.getChart(
                         $("historical-chart")
@@ -1621,6 +1620,7 @@ document.addEventListener("DOMContentLoaded", () => {
             emptyMessage.hidden =
 
                 cards.length === 0 ||
+                selectedFilter === "all" ||
                 visibleCards.length > 0;
 
         }
@@ -2147,7 +2147,7 @@ button.dataset.impact = direction;
 
     if (version) {
 
-        version.textContent = "MarketPulse v2.5";
+        version.textContent = "MarketPulse v3.1";
 
     }
 

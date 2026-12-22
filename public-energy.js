@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     panel.innerHTML = `
         <h2>Public Economic Indicators</h2>
+        ${globalThis.MarketPulsePublic ? '<p id="public-coverage-note">Six published economic indicators. Data may be delayed. Stock and index quotes require a separate data feed.</p>' : ''}
 
         <div class="indicator-tabs"
              id="public-energy-tabs"></div>
@@ -39,22 +40,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const $ = id => document.getElementById(id);
 
     let selectedName = null;
-    let refreshing = false;
-    async function refresh() {
-      if (refreshing) return;
-      refreshing = true;
+    function renderSnapshot(database) {
       try {
-
-        const response = await fetch(
-            "./data/public-energy.json",
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error("Public economic data unavailable.");
-        }
-
-        const database = await response.json();
+        if (!database) throw new Error("Public economic data unavailable.");
+        globalThis.MarketPulseCoverage?.render(database);
 
         const indicators = Object.values(
             database.indicators || {}
@@ -172,6 +161,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     } catch (error) {
 
+        globalThis.MarketPulseCoverage?.render(null);
         $("energy-name").textContent = error.message;
         $("energy-value").textContent = "—";
         $("energy-change").textContent = "";
@@ -182,13 +172,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         $("energy-status").textContent =
             "The public data pipeline has not supplied a snapshot.";
 
-      } finally {
-        refreshing = false;
       }
     }
-    await refresh();
-    setInterval(() => { if (!document.hidden) refresh(); }, 60000);
-    document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) refresh();
+    MarketPulseRefresh.subscribe(state => {
+        if (!state.busy && state.checkedAt) renderSnapshot(state.snapshot);
     });
 });
